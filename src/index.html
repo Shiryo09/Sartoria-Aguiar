@@ -664,7 +664,7 @@
                   <span class="check-circle-gold">✓</span>
                   <div>
                     <strong id="confirmedCardSummary">Cartão Adicionado com Sucesso</strong>
-                    <span id="confirmedCardHolder">Arthur Montgomery • Venc. 12/29</span>
+                    <span id="confirmedCardHolder">Titular do Cartão • Venc. --/--</span>
                   </div>
                 </div>
                 <button type="button" class="btn-change-card" onclick="editCardDetails()">Alterar Cartão</button>
@@ -743,7 +743,7 @@
         </div>
         <div class="drawer-sync-row">
           <div class="sync-dot-green"></div>
-          <span>Perfil Ativo: <strong style="color: var(--ink-primary);">Arthur Montgomery</strong> (38 medidas sincronizadas)</span>
+          <span id="cartDrawerMemberProfile">Perfil Ativo: <strong style="color: var(--ink-primary);">Visitante</strong></span>
         </div>
       </div>
 
@@ -946,16 +946,16 @@
 
           <div id="authFeedbackBanner" class="auth-feedback-banner" role="alert"></div>
 
-          <!-- INLINE PASSWORD RESET FORM (SHOWN ON "ESQUECEU?") -->
+          <!-- INLINE CHANGE PASSWORD FORM (ONLY WHEN AUTHENTICATED) -->
           <form id="formResetPassword" class="auth-reset-box" style="display:none;" onsubmit="handlePasswordResetSubmit(event)">
-            <h4>Redefinir Senha da Conta</h4>
+            <h4>Alterar Senha da Conta</h4>
             <div class="auth-form-group" style="margin-bottom: 10px;">
-              <label class="auth-label">E-mail Cadastrado</label>
-              <input type="email" class="auth-input" id="resetEmailInput" placeholder="seu.email@exemplo.com" required>
+              <label class="auth-label">Senha Atual</label>
+              <input type="password" class="auth-input" id="resetCurrentPasswordInput" placeholder="Digite sua senha atual" autocomplete="current-password" required>
             </div>
             <div class="auth-form-group" style="margin-bottom: 10px;">
               <label class="auth-label">Nova Senha (mín. 6 caracteres)</label>
-              <input type="password" class="auth-input" id="resetNewPasswordInput" placeholder="Digite a nova senha" minlength="6" required>
+              <input type="password" class="auth-input" id="resetNewPasswordInput" placeholder="Digite a nova senha" minlength="6" autocomplete="new-password" required>
             </div>
             <div style="display:flex; gap:8px; justify-content:flex-end;">
               <button type="button" class="btn-quick-auth" onclick="toggleResetPasswordBox(false)">Cancelar</button>

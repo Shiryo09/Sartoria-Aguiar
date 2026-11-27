@@ -105,6 +105,23 @@ function formatBRL(amount) {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeImageUrl(src) {
+  const s = String(src || '').trim();
+  if (/^\.\.\/assets\/[a-zA-Z0-9_./-]+$/.test(s) || /^https:\/\/[a-zA-Z0-9_./?=&%-]+$/.test(s)) {
+    return s;
+  }
+  return '';
+}
+
 // 3. NAVIGATION & VIEW SWITCHING
 function switchMainView(viewName) {
   document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active-view'));
@@ -367,22 +384,23 @@ function renderCartDrawer() {
         `;
       }
 
+      const safeImg = safeImageUrl(item.image);
       html += `
         <div class="cart-drawer-item ${index === 0 ? 'highlight' : ''}">
           <div class="drawer-item-thumb">
-            ${item.image ? `<img src="${item.image}" alt="${item.name}" loading="lazy">` : iconSvg}
+            ${safeImg ? `<img src="${safeImg}" alt="${escapeHtml(item.name)}" loading="lazy">` : iconSvg}
           </div>
           <div class="drawer-item-info">
             <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-              <div class="drawer-item-name">${item.name}</div>
+              <div class="drawer-item-name">${escapeHtml(item.name)}</div>
               <button class="btn-drawer-remove" onclick="removeFromCart(${index})" title="Remover item">
                 ✕ Remover
               </button>
             </div>
-            <div class="drawer-item-specs">${item.fabric}</div>
-            <span class="drawer-item-tag">${item.tag}</span>
+            <div class="drawer-item-specs">${escapeHtml(item.fabric)}</div>
+            <span class="drawer-item-tag">${escapeHtml(item.tag)}</span>
             <div class="drawer-item-price-row">
-              <span style="color: var(--ink-muted);">Qtd: <strong style="color: var(--ink-primary);">${item.qty} un</strong></span>
+              <span style="color: var(--ink-muted);">Qtd: <strong style="color: var(--ink-primary);">${Number(item.qty) || 1} un</strong></span>
               <span class="drawer-item-price">${formatBRL(item.price * item.qty)}</span>
             </div>
           </div>
@@ -491,8 +509,8 @@ function renderCheckoutRecap() {
             ${iconSvg}
           </div>
           <div class="checkout-item-titles">
-            <h4>${item.name} (${item.qty}x)</h4>
-            <p>${item.fabric} • ${item.tag}</p>
+            <h4>${escapeHtml(item.name)} (${Number(item.qty) || 1}x)</h4>
+            <p>${escapeHtml(item.fabric)} • ${escapeHtml(item.tag)}</p>
           </div>
         </div>
         <div class="checkout-item-price">${formatBRL(item.price * item.qty)}</div>
@@ -546,15 +564,18 @@ function renderProductCardHtml(item) {
     `;
   }
 
-  const pillsHtml = item.specs.map(spec => `<span class="product-spec-pill">${spec}</span>`).join('');
+  const pillsHtml = item.specs.map(spec => `<span class="product-spec-pill">${escapeHtml(spec)}</span>`).join('');
   const meta = getProductRatingSummary(item.id);
+  const safeId = escapeHtml(item.id);
+  const primaryImg = safeImageUrl(item.image);
+  const hoverImg = safeImageUrl(item.hoverImage);
 
   let mediaHtml = '';
-  if (item.image) {
+  if (primaryImg) {
     mediaHtml = `
       <div class="product-card-img-container">
-        <img src="${item.image}" alt="${item.name}" class="product-img-primary" loading="lazy">
-        ${item.hoverImage ? `<img src="${item.hoverImage}" alt="${item.name} - Detalhe" class="product-img-hover" loading="lazy">` : ''}
+        <img src="${primaryImg}" alt="${escapeHtml(item.name)}" class="product-img-primary" loading="lazy">
+        ${hoverImg ? `<img src="${hoverImg}" alt="${escapeHtml(item.name)} - Detalhe" class="product-img-hover" loading="lazy">` : ''}
       </div>
     `;
   } else {
@@ -562,29 +583,29 @@ function renderProductCardHtml(item) {
   }
 
   return `
-    <div class="product-card" role="button" tabindex="0" onclick="openProductDetail('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductDetail('${item.id}');}" aria-label="Ver detalhes de ${item.name}">
+    <div class="product-card" role="button" tabindex="0" onclick="openProductDetail('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductDetail('${safeId}');}" aria-label="Ver detalhes de ${escapeHtml(item.name)}">
       <div class="product-card-thumb-wrap">
-        <span class="product-card-badge">${item.badge}</span>
+        <span class="product-card-badge">${escapeHtml(item.badge)}</span>
         <span class="product-card-tailor-tag">Sob Medida</span>
         ${mediaHtml}
       </div>
       <div class="product-card-body">
-        <div class="product-fabric-origin">${item.fabric}</div>
-        <h3 class="product-title">${item.name}</h3>
+        <div class="product-fabric-origin">${escapeHtml(item.fabric)}</div>
+        <h3 class="product-title">${escapeHtml(item.name)}</h3>
         <div class="product-card-rating-row">
-          <span class="product-rating-stars">★ ${meta.average} <span style="color: var(--ink-muted); font-weight: 500;">(${meta.count})</span></span>
+          <span class="product-rating-stars">★ ${escapeHtml(meta.average)} <span style="color: var(--ink-muted); font-weight: 500;">(${Number(meta.count) || 0})</span></span>
           <span class="product-view-cue">Medidas &amp; Fotos →</span>
         </div>
-        <p class="product-desc">${item.desc}</p>
+        <p class="product-desc">${escapeHtml(item.desc)}</p>
         <div class="product-meta-specs">
           ${pillsHtml}
         </div>
         <div class="product-card-footer">
           <div class="product-price-block">
             <span class="product-price-label">Valor de Alfaiataria</span>
-            <span class="product-price-value">${item.priceFormatted}</span>
+            <span class="product-price-value">${escapeHtml(item.priceFormatted)}</span>
           </div>
-          <button class="btn-add-product" id="btn-add-${item.id}" onclick="addToCart('${item.id}', event)">
+          <button class="btn-add-product" id="btn-add-${safeId}" onclick="addToCart('${safeId}', event)">
             <span>+</span> Adicionar à Sacola
           </button>
         </div>
@@ -861,6 +882,12 @@ function loginViaWhatsAppConcierge() {
 }
 
 function quickBiometricAuth() {
+  if (HAS_BACKEND) {
+    showAuthFeedback('Por segurança, entre utilizando seu e-mail e senha cadastrados acima.', 'info');
+    const emailInput = document.getElementById('authEmailInput');
+    if (emailInput) emailInput.focus();
+    return;
+  }
   const lastEmail = normalizeEmail(localStorage.getItem(AUTH_LAST_EMAIL_KEY));
   const accounts = getRegisteredAccounts();
   const savedAcc = lastEmail ? accounts[lastEmail] : null;
@@ -959,51 +986,66 @@ function fallbackGoogleLogin() {
 function forgotPasswordNotice(event) {
   if (event) event.preventDefault();
   clearAuthFeedback();
+  const session = getCurrentMemberSession();
+  if (!session) {
+    toggleResetPasswordBox(false);
+    showAuthFeedback(
+      'Por segurança, a recuperação de senha sem acesso exige verificação de identidade com nosso Concierge VIP (<strong>concierge@aguiar-bespoke.com</strong> ou WhatsApp).',
+      'info'
+    );
+    return;
+  }
   toggleResetPasswordBox(true);
 }
 
 async function handlePasswordResetSubmit(event) {
   event.preventDefault();
-  const email = normalizeEmail(document.getElementById('resetEmailInput')?.value);
-  const newPass = document.getElementById('resetNewPasswordInput')?.value || '';
-
-  if (!isValidEmail(email)) {
-    showAuthFeedback('Informe um endereço de e-mail válido para redefinir a senha.', 'error');
+  const session = getCurrentMemberSession();
+  if (!session) {
+    showAuthFeedback('Faça login antes de alterar sua senha.', 'error');
     return;
   }
-  if (newPass.length < 6) {
-    showAuthFeedback('A nova senha deve ter pelo menos 6 caracteres.', 'error');
+
+  const currentPass = document.getElementById('resetCurrentPasswordInput')?.value || '';
+  const newPass = document.getElementById('resetNewPasswordInput')?.value || '';
+
+  if (!currentPass) {
+    showAuthFeedback('Informe sua senha atual.', 'error');
+    return;
+  }
+  if (newPass.length < 6 || newPass.length > 128) {
+    showAuthFeedback('A nova senha deve ter entre 6 e 128 caracteres.', 'error');
     return;
   }
 
   if (HAS_BACKEND) {
     try {
-      await apiFetch('/api/auth/reset-password', {
+      await apiFetch('/api/auth/change-password', {
         method: 'POST',
-        body: JSON.stringify({ email, newPassword: newPass })
+        body: JSON.stringify({ currentPassword: currentPass, newPassword: newPass })
       });
     } catch (err) {
-      if (err.code === 'EMAIL_NOT_FOUND') {
-        showAuthFeedback(`Não encontramos cadastro para <strong>${escapeHtml(email)}</strong>. <button type="button" onclick="setAuthMode('signup', '${escapeHtml(email)}')">Criar conta agora</button>`, 'error');
-      } else {
-        showAuthFeedback(escapeHtml(err.message), 'error');
-      }
+      showAuthFeedback(escapeHtml(err.message), 'error');
       return;
     }
   } else {
     const accounts = getRegisteredAccounts();
-    if (!accounts[email]) {
-      showAuthFeedback(`Não encontramos cadastro para <strong>${escapeHtml(email)}</strong>. <button type="button" onclick="setAuthMode('signup', '${escapeHtml(email)}')">Criar conta agora</button>`, 'error');
+    const acc = accounts[normalizeEmail(session.email)];
+    const curHash = await hashPassword(currentPass);
+    if (!acc || acc.passwordHash !== curHash) {
+      showAuthFeedback('Senha atual incorreta.', 'error');
       return;
     }
-    accounts[email].passwordHash = await hashPassword(newPass);
+    acc.passwordHash = await hashPassword(newPass);
     saveRegisteredAccounts(accounts);
   }
 
+  const curEl = document.getElementById('resetCurrentPasswordInput');
+  const newEl = document.getElementById('resetNewPasswordInput');
+  if (curEl) curEl.value = '';
+  if (newEl) newEl.value = '';
   toggleResetPasswordBox(false);
-  const signInEmailEl = document.getElementById('authEmailInput');
-  if (signInEmailEl) signInEmailEl.value = email;
-  showAuthFeedback(`Senha atualizada para <strong>${escapeHtml(email)}</strong>! Agora você já pode entrar.`, 'success');
+  showAuthFeedback('Senha atualizada com segurança!', 'success');
 }
 
 function loginUser(userData, remember = true) {
@@ -1019,7 +1061,6 @@ function loginUser(userData, remember = true) {
       memberId: data.memberId || '#AG-2026-01',
       avatar: data.avatar || ''
     };
-    if (data.email) localStorage.setItem(AUTH_LAST_EMAIL_KEY, normalizeEmail(data.email));
     updateLoggedUserState();
     if (pdpState && pdpState.productId) renderProductDetail();
     return;
@@ -1181,25 +1222,28 @@ function renderProfileOrders(filter) {
     const s3 = order.step > 3 ? 'done' : (order.step === 3 ? 'current' : '');
     const s4 = order.step >= 4 ? 'done' : '';
     const fillWidth = order.step === 1 ? '15%' : (order.step === 2 ? '48%' : (order.step === 3 ? '80%' : '100%'));
+    const safeOrderId = escapeHtml(String(order.id || '').replace(/[^a-zA-Z0-9_-]/g, ''));
+    const safeBadgeColor = ['gold', 'blue', 'green'].includes(order.badgeColor) ? order.badgeColor : 'gold';
+    const safeImg = safeImageUrl(order.image);
 
     return `
       <div class="order-luxury-card">
         <div class="order-card-header">
           <div class="order-id-group">
-            <span class="order-id-text">Pedido #${order.id}</span>
-            <span class="order-date-text">• ${order.date}</span>
+            <span class="order-id-text">Pedido #${safeOrderId}</span>
+            <span class="order-date-text">• ${escapeHtml(order.date)}</span>
           </div>
-          <span class="order-status-badge ${order.badgeColor}">${order.statusLabel}</span>
+          <span class="order-status-badge ${safeBadgeColor}">${escapeHtml(order.statusLabel)}</span>
         </div>
 
         <div class="order-product-row">
           <div class="order-product-thumb">
-            <img src="${order.image}" alt="${order.title}">
+            ${safeImg ? `<img src="${safeImg}" alt="${escapeHtml(order.title)}">` : ''}
           </div>
           <div class="order-product-details">
-            <h4>${order.title}</h4>
-            <p>${order.fabric}</p>
-            <div class="order-price-val">${order.price}</div>
+            <h4>${escapeHtml(order.title)}</h4>
+            <p>${escapeHtml(order.fabric)}</p>
+            <div class="order-price-val">${escapeHtml(order.price)}</div>
           </div>
         </div>
 
@@ -1229,18 +1273,18 @@ function renderProfileOrders(filter) {
               <circle cx="12" cy="12" r="10"/>
               <polyline points="12 6 12 12 16 14"/>
             </svg>
-            <span>${order.note}</span>
+            <span>${escapeHtml(order.note)}</span>
           </div>
         </div>
 
         <div class="order-card-actions">
-          <button type="button" class="btn-order-action" onclick="contactConciergeForOrder('${order.id}')">
+          <button type="button" class="btn-order-action" onclick="contactConciergeForOrder('${safeOrderId}')">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
             </svg>
             <span>Concierge do Pedido</span>
           </button>
-          <button type="button" class="btn-order-action" onclick="showToastNotice('Ficha técnica e medidas 3D do Pedido #${order.id} consultadas.')">
+          <button type="button" class="btn-order-action" onclick="showToastNotice('Ficha técnica e medidas 3D do Pedido #${safeOrderId} consultadas.')">
             <span>Ficha do Molde</span>
           </button>
         </div>
@@ -1322,12 +1366,18 @@ function updateLoggedUserState() {
     }
   });
 
-  // 3. Checkout member breadcrumb
+  // 3. Checkout & Cart Drawer member breadcrumbs
   const checkoutProfileEl = document.getElementById('checkoutMemberProfile');
   if (checkoutProfileEl) {
     checkoutProfileEl.innerHTML = session
       ? `Perfil: <strong>${escapeHtml(session.name)}</strong>${session.email ? ` (${escapeHtml(session.email)})` : ''}`
       : 'Perfil: <strong>Visitante</strong>';
+  }
+  const cartDrawerProfileEl = document.getElementById('cartDrawerMemberProfile');
+  if (cartDrawerProfileEl) {
+    cartDrawerProfileEl.innerHTML = session
+      ? `Perfil Ativo: <strong style="color: var(--ink-primary);">${escapeHtml(session.name)}</strong> (38 medidas sincronizadas)`
+      : 'Perfil Ativo: <strong style="color: var(--ink-primary);">Visitante</strong> (entre para sincronizar medidas)';
   }
 
   // 4. Club section CTA banner
@@ -1351,6 +1401,13 @@ function updateLoggedUserState() {
   }
 }
 
+function clearAuthPasswordInputs() {
+  ['authPasswordInput', 'signUpPassword', 'signUpPasswordConfirm', 'resetCurrentPasswordInput', 'resetNewPasswordInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
 async function handleAuthSubmit(event, mode) {
   event.preventDefault();
   clearAuthFeedback();
@@ -1371,8 +1428,8 @@ async function handleAuthSubmit(event, mode) {
       showAuthFeedback('Informe um endereço de e-mail válido (ex: nome@dominio.com).', 'error');
       return;
     }
-    if (password.length < 6) {
-      showAuthFeedback('A senha deve conter pelo menos 6 caracteres.', 'error');
+    if (password.length < 6 || password.length > 128) {
+      showAuthFeedback('A senha deve conter entre 6 e 128 caracteres.', 'error');
       return;
     }
     if (password !== confirmPassword) {
@@ -1388,12 +1445,13 @@ async function handleAuthSubmit(event, mode) {
         });
         memberOrdersList = Array.isArray(resData.orders) ? resData.orders : [];
         loginUser(resData.user, true);
+        clearAuthPasswordInputs();
         showToastNotice(`Cadastro concluído! Bem-vindo ao Lounge Privé, ${resData.user.name} (${resData.user.email}).`);
         closeAuthModal();
       } catch (err) {
         if (err.code === 'EMAIL_EXISTS') {
           showAuthFeedback(
-            `O e-mail <strong>${escapeHtml(email)}</strong> já está cadastrado. <button type="button" onclick="setAuthMode('signin', '${escapeHtml(email)}')">Fazer login agora</button>`,
+            `Não foi possível concluir o cadastro com este e-mail. <button type="button" onclick="setAuthMode('signin', '${escapeHtml(email)}')">Fazer login agora</button>`,
             'error'
           );
         } else {
@@ -1426,6 +1484,7 @@ async function handleAuthSubmit(event, mode) {
     accounts[email] = newAccount;
     saveRegisteredAccounts(accounts);
     loginUser(newAccount, true);
+    clearAuthPasswordInputs();
     showToastNotice(`Cadastro concluído! Bem-vindo ao Lounge Privé, ${name} (${email}).`);
     closeAuthModal();
     return;
@@ -1453,12 +1512,13 @@ async function handleAuthSubmit(event, mode) {
       });
       memberOrdersList = Array.isArray(resData.orders) ? resData.orders : [];
       loginUser(resData.user, remember);
+      clearAuthPasswordInputs();
       showToastNotice(`Acesso autorizado • Bem-vindo de volta, ${resData.user.name}!`);
       closeAuthModal();
     } catch (err) {
-      if (err.code === 'EMAIL_NOT_FOUND') {
+      if (err.code === 'INVALID_CREDENTIALS') {
         showAuthFeedback(
-          `Nenhuma conta encontrada para <strong>${escapeHtml(email)}</strong>. <button type="button" onclick="setAuthMode('signup', '${escapeHtml(email)}')">Criar cadastro com este e-mail</button>`,
+          `E-mail ou senha inválidos. Confira seus dados ou <button type="button" onclick="setAuthMode('signup', '${escapeHtml(email)}')">cadastre um novo e-mail</button>.`,
           'error'
         );
       } else {
@@ -1470,21 +1530,17 @@ async function handleAuthSubmit(event, mode) {
 
   const accounts = getRegisteredAccounts();
   const account = accounts[email];
-  if (!account) {
+  const enteredHash = account ? await hashPassword(password) : '';
+  if (!account || enteredHash !== account.passwordHash) {
     showAuthFeedback(
-      `Nenhuma conta encontrada para <strong>${escapeHtml(email)}</strong>. <button type="button" onclick="setAuthMode('signup', '${escapeHtml(email)}')">Criar cadastro com este e-mail</button>`,
+      `E-mail ou senha inválidos. Confira seus dados ou <button type="button" onclick="setAuthMode('signup', '${escapeHtml(email)}')">cadastre um novo e-mail</button>.`,
       'error'
     );
     return;
   }
 
-  const enteredHash = await hashPassword(password);
-  if (enteredHash !== account.passwordHash) {
-    showAuthFeedback('Senha incorreta. Confira sua senha ou clique em ESQUECEU? para redefinir.', 'error');
-    return;
-  }
-
   loginUser(account, remember);
+  clearAuthPasswordInputs();
   showToastNotice(`Acesso autorizado • Bem-vindo de volta, ${account.name}!`);
   closeAuthModal();
 }
@@ -1651,7 +1707,7 @@ function confirmCardAndShowInstallments(isAuto = false) {
   const confirmedHolder = document.getElementById('confirmedCardHolder');
 
   if (confirmedSummary) confirmedSummary.innerText = `Cartão Final ${last4} Adicionado`;
-  if (confirmedHolder) confirmedHolder.innerText = `${holderVal || 'Arthur Montgomery'} • Venc. ${expVal || '12/29'}`;
+  if (confirmedHolder) confirmedHolder.innerText = `${holderVal || 'Titular do Cartão'} • Venc. ${expVal || '--/--'}`;
 
   // Hide initial add button and reveal installments section smoothly
   const btnAdd = document.getElementById('btnAddCard');
@@ -1665,7 +1721,25 @@ function confirmCardAndShowInstallments(isAuto = false) {
   }
 }
 
+function clearSensitiveCardFields() {
+  ['cardNumberInput', 'cardHolderInput', 'cardExpiryInput', 'cardCvvInput', 'cardDocInput'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const displayNum = document.getElementById('cardDisplayNumber');
+  const displayName = document.getElementById('cardDisplayName');
+  const displayExp = document.getElementById('cardDisplayExp');
+  const badgeEl = document.getElementById('cardBrandBadge');
+  const iconEl = document.getElementById('cardDetectedIcon');
+  if (displayNum) displayNum.innerText = '•••• •••• •••• ••••';
+  if (displayName) displayName.innerText = 'NOME DO TITULAR';
+  if (displayExp) displayExp.innerText = 'MM/AA';
+  if (badgeEl) badgeEl.innerText = 'AGUIAR PRIVÉ';
+  if (iconEl) iconEl.innerText = '';
+}
+
 function editCardDetails() {
+  clearSensitiveCardFields();
   const installmentsSection = document.getElementById('cardInstallmentsSection');
   if (installmentsSection) installmentsSection.style.display = 'none';
 
@@ -1849,6 +1923,8 @@ async function processCardPayment() {
       'Entrada na fila de confecção e prova. Concierge agendará o horário na sua suíte.'
     );
 
+    clearSensitiveCardFields();
+    editCardDetails();
     alert(`Pagamento Aprovado com Sucesso!\n\nPedido #${firstId} registrado no Cartão de Crédito em ${plan.count}x de ${formatBRL(installmentValue)}.\nTotal: ${formatBRL(totalWithInterest)}.\n\nSeu Master Tailor e Concierge Dedicado foram notificados para o agendamento da prova.`);
   } catch (err) {
     alert(err.message || 'Erro ao registrar pedido no cartão.');
@@ -2667,15 +2743,6 @@ let pdpState = {
   reviewFormOpen: false,
   newReviewRating: 5
 };
-
-function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
 function getStoredReviewsForProduct(productId) {
   if (HAS_BACKEND) {

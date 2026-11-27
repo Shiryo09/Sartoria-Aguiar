@@ -1,6 +1,6 @@
 // ========================================================
-// SARTORIA AGUIAR — BACKEND SERVER (ZERO-DEPENDENCY NODE.JS)
-// Static Asset Server + REST API (Auth, Orders & Reviews)
+// SARTORIA AGUIAR — BACKEND SERVER (HARDENED NODE.JS)
+// Static Asset Server + Secure REST API
 // ========================================================
 
 const http = require('http');
@@ -16,6 +16,18 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
+
+const ALLOWED_SUITES = new Set([
+  'São Paulo — Jardins',
+  'Milão — Montenapoleone',
+  'Londres — Savile Row'
+]);
+
+const ALLOWED_FIT_FEEDBACK = new Set([
+  'Perfeito Sob Medida',
+  'Justo / Ajustado',
+  'Confortável / Fluido'
+]);
 
 // Authoritative server-side catalog for order price validation
 const PRODUCT_CATALOG_META = {
@@ -82,20 +94,58 @@ const MIME_TYPES = {
 };
 
 // ========================================================
+// RATE LIMITER (SLIDING WINDOW PER IP)
+// ========================================================
+const rateBuckets = new Map();
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) {
+    return fwd.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(bucketKey, limit, windowMs) {
+  const now = Date.now();
+  let timestamps = rateBuckets.get(bucketKey);
+  if (!timestamps) {
+    timestamps = [];
+  } else {
+    timestamps = timestamps.filter(ts => now - ts < windowMs);
+  }
+  if (timestamps.length >= limit) {
+    rateBuckets.set(bucketKey, timestamps);
+    const oldest = timestamps[0];
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((windowMs - (now - oldest)) / 1000)) };
+  }
+  timestamps.push(now);
+  rateBuckets.set(bucketKey, timestamps);
+  if (rateBuckets.size > 5000) {
+    for (const [k, list] of rateBuckets.entries()) {
+      if (!list.length || now - list[list.length - 1] >= windowMs) {
+        rateBuckets.delete(k);
+      }
+    }
+  }
+  return { allowed: true, retryAfterSec: 0 };
+}
+
+// ========================================================
 // JSON PERSISTENCE STORE (data/db.json)
 // ========================================================
 function ensureDb() {
   if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
   }
   if (!fs.existsSync(DB_FILE)) {
     const initial = {
-      sessionSecret: crypto.randomBytes(32).toString('hex'),
+      sessionSecret: process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex'),
       users: {},
       ordersByEmail: {},
       reviewsByProduct: {}
     };
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf8');
+    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), { encoding: 'utf8', mode: 0o600 });
   }
 }
 
@@ -103,7 +153,11 @@ function readDb() {
   ensureDb();
   const raw = fs.readFileSync(DB_FILE, 'utf8');
   const db = JSON.parse(raw);
-  if (!db.sessionSecret) db.sessionSecret = crypto.randomBytes(32).toString('hex');
+  if (process.env.SESSION_SECRET) {
+    db.sessionSecret = process.env.SESSION_SECRET;
+  } else if (!db.sessionSecret) {
+    db.sessionSecret = crypto.randomBytes(32).toString('hex');
+  }
   if (!db.users) db.users = {};
   if (!db.ordersByEmail) db.ordersByEmail = {};
   if (!db.reviewsByProduct) db.reviewsByProduct = {};
@@ -112,22 +166,80 @@ function readDb() {
 
 function writeDb(db) {
   ensureDb();
+  const toPersist = { ...db };
+  if (process.env.SESSION_SECRET) {
+    delete toPersist.sessionSecret;
+  }
   const tmp = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
+  fs.writeFileSync(tmp, JSON.stringify(toPersist, null, 2), { encoding: 'utf8', mode: 0o600 });
   fs.renameSync(tmp, DB_FILE);
+}
+
+// ========================================================
+// SECURITY HEADERS & SANITIZATION HELPERS
+// ========================================================
+function applySecurityHeaders(res, isHtml = false) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  if (isHtml) {
+    res.setHeader(
+      'Content-Security-Policy',
+      [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' https://accounts.google.com",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com data:",
+        "img-src 'self' data: https:",
+        "connect-src 'self' https://accounts.google.com",
+        "frame-src https://accounts.google.com",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "frame-ancestors 'none'"
+      ].join('; ')
+    );
+  }
+}
+
+function cleanText(val, maxLen = 120) {
+  return String(val || '')
+    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function normalizeEmail(email) {
+  return cleanText(email, 160).toLowerCase();
+}
+
+function isValidEmail(email) {
+  const norm = normalizeEmail(email);
+  return norm.length <= 160 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(norm);
+}
+
+function isHttpsRequest(req) {
+  const fwdProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return Boolean(req.socket?.encrypted || fwdProto === 'https');
+}
+
+function isSameOriginWrite(req) {
+  const origin = req.headers.origin;
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  if (!origin) return true; // Non-browser clients or same-origin without Origin header
+  if (!host) return false;
+  try {
+    const parsedOrigin = new URL(origin);
+    return parsedOrigin.host === String(host).split(',')[0].trim();
+  } catch (e) {
+    return false;
+  }
 }
 
 // ========================================================
 // AUTH & CRYPTO HELPERS
 // ========================================================
-function normalizeEmail(email) {
-  return String(email || '').trim().toLowerCase();
-}
-
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizeEmail(email));
-}
-
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
@@ -144,10 +256,13 @@ function verifyPassword(password, stored) {
   return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
 
-function signSessionToken(email, secret) {
+function signSessionToken(email, secret, remember = true) {
+  const ttlMs = remember ? 7 * 24 * 60 * 60 * 1000 : 12 * 60 * 60 * 1000;
+  const now = Date.now();
   const payload = Buffer.from(JSON.stringify({
     email: normalizeEmail(email),
-    iat: Date.now()
+    iat: now,
+    exp: now + ttlMs
   })).toString('base64url');
   const sig = crypto.createHmac('sha256', secret).update(payload).digest('base64url');
   return `${payload}.${sig}`;
@@ -163,7 +278,11 @@ function verifySessionToken(token, secret) {
     return null;
   }
   try {
-    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!parsed || !parsed.exp || Date.now() > Number(parsed.exp)) {
+      return null;
+    }
+    return parsed;
   } catch (e) {
     return null;
   }
@@ -177,27 +296,44 @@ function parseCookies(req) {
     if (idx > 0) {
       const k = part.slice(0, idx).trim();
       const v = part.slice(idx + 1).trim();
-      out[k] = decodeURIComponent(v);
+      try {
+        out[k] = decodeURIComponent(v);
+      } catch (e) {
+        // Ignore malformed cookie encoding
+      }
     }
   });
   return out;
 }
 
-function setSessionCookie(res, token, remember = true) {
+function setSessionCookie(req, res, token, remember = true) {
   const attrs = [
     `aguiar_session=${encodeURIComponent(token)}`,
     'Path=/',
     'HttpOnly',
     'SameSite=Lax'
   ];
+  if (isHttpsRequest(req)) {
+    attrs.push('Secure');
+  }
   if (remember) {
-    attrs.push(`Max-Age=${60 * 60 * 24 * 30}`);
+    attrs.push(`Max-Age=${7 * 24 * 60 * 60}`);
   }
   res.setHeader('Set-Cookie', attrs.join('; '));
 }
 
-function clearSessionCookie(res) {
-  res.setHeader('Set-Cookie', 'aguiar_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+function clearSessionCookie(req, res) {
+  const attrs = [
+    'aguiar_session=',
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    'Max-Age=0'
+  ];
+  if (isHttpsRequest(req)) {
+    attrs.push('Secure');
+  }
+  res.setHeader('Set-Cookie', attrs.join('; '));
 }
 
 function sanitizeUser(user) {
@@ -222,10 +358,12 @@ function getAuthenticatedUser(req, db) {
 // ========================================================
 // HTTP HELPERS
 // ========================================================
-function sendJson(res, statusCode, payload) {
+function sendJson(res, statusCode, payload, extraHeaders = {}) {
+  applySecurityHeaders(res, false);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store',
+    ...extraHeaders
   });
   res.end(JSON.stringify(payload));
 }
@@ -235,7 +373,7 @@ function readJsonBody(req) {
     let raw = '';
     req.on('data', chunk => {
       raw += chunk;
-      if (raw.length > 1e6) {
+      if (raw.length > 262144) { // 256 KB limit
         reject(new Error('PAYLOAD_TOO_LARGE'));
         req.destroy();
       }
@@ -243,7 +381,11 @@ function readJsonBody(req) {
     req.on('end', () => {
       if (!raw) return resolve({});
       try {
-        resolve(JSON.parse(raw));
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return reject(new Error('INVALID_JSON'));
+        }
+        resolve(parsed);
       } catch (e) {
         reject(new Error('INVALID_JSON'));
       }
@@ -261,9 +403,26 @@ function formatBRL(amount) {
 // ========================================================
 async function handleApiRequest(req, res, pathname, urlObj) {
   const method = req.method.toUpperCase();
+  const clientIp = getClientIp(req);
+
+  // CSRF / Origin check on state-changing requests
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && !isSameOriginWrite(req)) {
+    return sendJson(res, 403, { error: 'Origem da requisição não autorizada.' });
+  }
+
+  // Global API rate limit: 120 req/min per IP
+  const globalLimit = checkRateLimit(`api:${clientIp}`, 120, 60 * 1000);
+  if (!globalLimit.allowed) {
+    return sendJson(
+      res,
+      429,
+      { error: 'Muitas requisições. Aguarde alguns instantes e tente novamente.' },
+      { 'Retry-After': String(globalLimit.retryAfterSec) }
+    );
+  }
 
   if (pathname === '/api/health' && method === 'GET') {
-    return sendJson(res, 200, { ok: true, service: 'Sartoria Aguiar Backend', timestamp: new Date().toISOString() });
+    return sendJson(res, 200, { ok: true, service: 'Sartoria Aguiar Backend' });
   }
 
   if (pathname === '/api/auth/me' && method === 'GET') {
@@ -277,11 +436,16 @@ async function handleApiRequest(req, res, pathname, urlObj) {
   }
 
   if (pathname === '/api/auth/register' && method === 'POST') {
+    const authLimit = checkRateLimit(`auth:${clientIp}`, 20, 15 * 60 * 1000);
+    if (!authLimit.allowed) {
+      return sendJson(res, 429, { error: 'Muitas tentativas de acesso. Tente novamente em alguns minutos.' }, { 'Retry-After': String(authLimit.retryAfterSec) });
+    }
+
     const body = await readJsonBody(req);
-    const name = String(body.name || '').trim();
+    const name = cleanText(body.name, 80);
     const email = normalizeEmail(body.email);
-    const phone = String(body.phone || '').trim();
-    const suite = String(body.suite || 'São Paulo — Jardins').trim();
+    const phone = cleanText(body.phone, 30);
+    const suite = ALLOWED_SUITES.has(body.suite) ? body.suite : 'São Paulo — Jardins';
     const password = String(body.password || '');
 
     if (name.length < 2) {
@@ -290,13 +454,13 @@ async function handleApiRequest(req, res, pathname, urlObj) {
     if (!isValidEmail(email)) {
       return sendJson(res, 400, { error: 'Informe um endereço de e-mail válido.' });
     }
-    if (password.length < 6) {
-      return sendJson(res, 400, { error: 'A senha deve conter pelo menos 6 caracteres.' });
+    if (password.length < 6 || password.length > 128) {
+      return sendJson(res, 400, { error: 'A senha deve conter entre 6 e 128 caracteres.' });
     }
 
     const db = readDb();
     if (db.users[email]) {
-      return sendJson(res, 409, { error: `O e-mail ${email} já está cadastrado.`, code: 'EMAIL_EXISTS' });
+      return sendJson(res, 409, { error: 'Não foi possível concluir o cadastro com este e-mail. Tente fazer login.', code: 'EMAIL_EXISTS' });
     }
 
     const user = {
@@ -304,7 +468,7 @@ async function handleApiRequest(req, res, pathname, urlObj) {
       email,
       phone,
       suite,
-      memberId: `#AG-${new Date().getFullYear()}-${Math.floor(10 + Math.random() * 89)}`,
+      memberId: `#AG-${new Date().getFullYear()}-${crypto.randomInt(10, 99)}`,
       passwordHash: hashPassword(password),
       createdAt: new Date().toISOString()
     };
@@ -313,63 +477,65 @@ async function handleApiRequest(req, res, pathname, urlObj) {
     if (!db.ordersByEmail[email]) db.ordersByEmail[email] = [];
     writeDb(db);
 
-    const token = signSessionToken(email, db.sessionSecret);
-    setSessionCookie(res, token, body.remember !== false);
+    const remember = body.remember !== false;
+    const token = signSessionToken(email, db.sessionSecret, remember);
+    setSessionCookie(req, res, token, remember);
     return sendJson(res, 201, { user: sanitizeUser(user), orders: [] });
   }
 
   if (pathname === '/api/auth/login' && method === 'POST') {
+    const authLimit = checkRateLimit(`auth:${clientIp}`, 20, 15 * 60 * 1000);
+    if (!authLimit.allowed) {
+      return sendJson(res, 429, { error: 'Muitas tentativas de login. Aguarde alguns minutos.' }, { 'Retry-After': String(authLimit.retryAfterSec) });
+    }
+
     const body = await readJsonBody(req);
     const email = normalizeEmail(body.email);
     const password = String(body.password || '');
 
-    if (!isValidEmail(email)) {
-      return sendJson(res, 400, { error: 'Digite um endereço de e-mail válido para entrar.' });
-    }
-    if (!password) {
-      return sendJson(res, 400, { error: 'Digite sua senha de acesso.' });
+    if (!isValidEmail(email) || !password || password.length > 128) {
+      return sendJson(res, 400, { error: 'Informe um e-mail válido e sua senha.' });
     }
 
     const db = readDb();
     const user = db.users[email];
-    if (!user) {
-      return sendJson(res, 404, { error: `Nenhuma conta encontrada para ${email}.`, code: 'EMAIL_NOT_FOUND' });
-    }
-    if (!verifyPassword(password, user.passwordHash)) {
-      return sendJson(res, 401, { error: 'Senha incorreta. Confira sua senha ou clique em ESQUECEU? para redefinir.' });
+    // Uniform response prevents user enumeration
+    if (!user || !verifyPassword(password, user.passwordHash)) {
+      return sendJson(res, 401, { error: 'E-mail ou senha inválidos.', code: 'INVALID_CREDENTIALS' });
     }
 
-    const token = signSessionToken(email, db.sessionSecret);
-    setSessionCookie(res, token, body.remember !== false);
+    const remember = body.remember !== false;
+    const token = signSessionToken(email, db.sessionSecret, remember);
+    setSessionCookie(req, res, token, remember);
     const orders = db.ordersByEmail[email] || [];
     return sendJson(res, 200, { user: sanitizeUser(user), orders });
   }
 
-  if (pathname === '/api/auth/reset-password' && method === 'POST') {
+  if (pathname === '/api/auth/change-password' && method === 'POST') {
+    const db = readDb();
+    const user = getAuthenticatedUser(req, db);
+    if (!user) {
+      return sendJson(res, 401, { error: 'Faça login antes de alterar sua senha.' });
+    }
+
     const body = await readJsonBody(req);
-    const email = normalizeEmail(body.email);
+    const currentPassword = String(body.currentPassword || '');
     const newPassword = String(body.newPassword || '');
 
-    if (!isValidEmail(email)) {
-      return sendJson(res, 400, { error: 'Informe um endereço de e-mail válido.' });
+    if (!verifyPassword(currentPassword, user.passwordHash)) {
+      return sendJson(res, 401, { error: 'Senha atual incorreta.' });
     }
-    if (newPassword.length < 6) {
-      return sendJson(res, 400, { error: 'A nova senha deve ter pelo menos 6 caracteres.' });
-    }
-
-    const db = readDb();
-    const user = db.users[email];
-    if (!user) {
-      return sendJson(res, 404, { error: `Não encontramos cadastro para ${email}.`, code: 'EMAIL_NOT_FOUND' });
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      return sendJson(res, 400, { error: 'A nova senha deve ter entre 6 e 128 caracteres.' });
     }
 
     user.passwordHash = hashPassword(newPassword);
     writeDb(db);
-    return sendJson(res, 200, { ok: true, email });
+    return sendJson(res, 200, { ok: true });
   }
 
   if (pathname === '/api/auth/logout' && method === 'POST') {
-    clearSessionCookie(res);
+    clearSessionCookie(req, res);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -377,14 +543,14 @@ async function handleApiRequest(req, res, pathname, urlObj) {
     const db = readDb();
     const user = getAuthenticatedUser(req, db);
     if (!user) {
-      return sendJson(res, 200, { orders: [] });
+      return sendJson(res, 401, { error: 'Autenticação necessária.', orders: [] });
     }
     return sendJson(res, 200, { orders: db.ordersByEmail[user.email] || [] });
   }
 
   if (pathname === '/api/orders' && method === 'POST') {
     const body = await readJsonBody(req);
-    const items = Array.isArray(body.items) ? body.items : [];
+    const items = Array.isArray(body.items) ? body.items.slice(0, 25) : [];
     const paymentMethod = String(body.paymentMethod || 'pix');
     const installments = parseInt(body.installments, 10) || 1;
 
@@ -411,21 +577,23 @@ async function handleApiRequest(req, res, pathname, urlObj) {
       idPrefix = 'CN';
       statusDesc = 'Faturamento em análise pelo Concierge particular.';
       note = 'Protocolo aberto. Confecção liberada e prova pré-agendada.';
+    } else {
+      return sendJson(res, 400, { error: 'Método de pagamento inválido.' });
     }
 
     const db = readDb();
     const user = getAuthenticatedUser(req, db);
-    const ownerKey = user ? user.email : '_guest';
-    if (!db.ordersByEmail[ownerKey]) db.ordersByEmail[ownerKey] = [];
-
-    const baseOrderNum = Math.floor(1000 + Math.random() * 9000);
+    const baseOrderNum = crypto.randomInt(1000, 9999);
     const createdOrders = [];
 
     for (let idx = 0; idx < items.length; idx++) {
       const reqItem = items[idx];
+      if (!reqItem || typeof reqItem !== 'object') {
+        return sendJson(res, 400, { error: 'Item inválido no pedido.' });
+      }
       const meta = PRODUCT_CATALOG_META[reqItem.id];
       if (!meta) {
-        return sendJson(res, 400, { error: `Produto inválido no pedido: ${reqItem.id}` });
+        return sendJson(res, 400, { error: 'Produto inválido no pedido.' });
       }
       const qty = Math.min(20, Math.max(1, parseInt(reqItem.qty, 10) || 1));
       const orderId = items.length === 1
@@ -433,7 +601,7 @@ async function handleApiRequest(req, res, pathname, urlObj) {
         : `${idPrefix}-${baseOrderNum}-${idx + 1}`;
       const qtyLabel = qty > 1 ? ` (${qty}x)` : '';
       const totalValue = meta.price * qty * multiplier;
-      const customTag = String(reqItem.tag || '').trim();
+      const customTag = cleanText(reqItem.tag, 180);
 
       const orderRecord = {
         id: orderId,
@@ -453,14 +621,25 @@ async function handleApiRequest(req, res, pathname, urlObj) {
         image: meta.image
       };
 
-      db.ordersByEmail[ownerKey].unshift(orderRecord);
       createdOrders.push(orderRecord);
     }
 
-    writeDb(db);
+    if (user) {
+      if (!db.ordersByEmail[user.email]) db.ordersByEmail[user.email] = [];
+      for (let i = createdOrders.length - 1; i >= 0; i--) {
+        db.ordersByEmail[user.email].unshift(createdOrders[i]);
+      }
+      writeDb(db);
+      return sendJson(res, 201, {
+        created: createdOrders,
+        orders: db.ordersByEmail[user.email]
+      });
+    }
+
+    // Anonymous guest checkout does not expose or share a public _guest order bucket
     return sendJson(res, 201, {
       created: createdOrders,
-      orders: db.ordersByEmail[ownerKey]
+      orders: []
     });
   }
 
@@ -468,28 +647,37 @@ async function handleApiRequest(req, res, pathname, urlObj) {
     const db = readDb();
     const productId = urlObj.searchParams.get('productId');
     if (productId) {
+      if (!PRODUCT_CATALOG_META[productId]) {
+        return sendJson(res, 404, { error: 'Produto não encontrado.' });
+      }
       return sendJson(res, 200, { reviews: db.reviewsByProduct[productId] || [] });
     }
     return sendJson(res, 200, { reviewsByProduct: db.reviewsByProduct });
   }
 
   if (pathname === '/api/reviews' && method === 'POST') {
+    const revLimit = checkRateLimit(`reviews:${clientIp}`, 15, 15 * 60 * 1000);
+    if (!revLimit.allowed) {
+      return sendJson(res, 429, { error: 'Limite de avaliações atingido. Aguarde alguns minutos.' }, { 'Retry-After': String(revLimit.retryAfterSec) });
+    }
+
     const body = await readJsonBody(req);
-    const productId = String(body.productId || '').trim();
+    const productId = cleanText(body.productId, 60);
     if (!PRODUCT_CATALOG_META[productId]) {
       return sendJson(res, 400, { error: 'Produto não encontrado para avaliação.' });
     }
-    const title = String(body.title || '').trim();
-    const comment = String(body.comment || '').trim();
-    if (!title || !comment) {
+    const title = cleanText(body.title, 120);
+    const comment = cleanText(body.comment, 1200);
+    if (title.length < 2 || comment.length < 3) {
       return sendJson(res, 400, { error: 'Preencha título e comentário da avaliação.' });
     }
 
     const db = readDb();
     const user = getAuthenticatedUser(req, db);
-    const author = String(body.author || (user && user.name) || 'Membro Privé').trim().slice(0, 80);
+    const author = cleanText(body.author || (user && user.name) || 'Membro Privé', 80) || 'Membro Privé';
     const initials = author.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'MP';
     const rating = Math.min(5, Math.max(1, parseInt(body.rating, 10) || 5));
+    const fitFeedback = ALLOWED_FIT_FEEDBACK.has(body.fitFeedback) ? body.fitFeedback : 'Perfeito Sob Medida';
 
     const review = {
       author,
@@ -498,10 +686,10 @@ async function handleApiRequest(req, res, pathname, urlObj) {
       verified: Boolean(user),
       rating,
       date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }),
-      variant: String(body.variant || 'Configuração Sob Medida').slice(0, 120),
-      fitFeedback: String(body.fitFeedback || 'Perfeito Sob Medida').slice(0, 60),
-      title: title.slice(0, 120),
-      comment: comment.slice(0, 1200)
+      variant: cleanText(body.variant || 'Configuração Sob Medida', 120),
+      fitFeedback,
+      title,
+      comment
     };
 
     if (!Array.isArray(db.reviewsByProduct[productId])) {
@@ -523,7 +711,16 @@ async function handleApiRequest(req, res, pathname, urlObj) {
 // STATIC FILE SERVER (/src/* and /assets/*)
 // ========================================================
 function serveStatic(req, res, pathname) {
+  const method = req.method.toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD') {
+    applySecurityHeaders(res, false);
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Método não permitido');
+    return;
+  }
+
   if (pathname === '/' || pathname === '/index.html') {
+    applySecurityHeaders(res, false);
     res.writeHead(302, { Location: '/src/index.html' });
     res.end();
     return;
@@ -538,14 +735,33 @@ function serveStatic(req, res, pathname) {
     baseDir = ASSETS_DIR;
     relPath = pathname.slice('/assets/'.length);
   } else {
+    applySecurityHeaders(res, false);
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Não encontrado');
     return;
   }
 
-  const decodedRel = decodeURIComponent(relPath);
+  let decodedRel = '';
+  try {
+    decodedRel = decodeURIComponent(relPath);
+  } catch (e) {
+    applySecurityHeaders(res, false);
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Caminho inválido');
+    return;
+  }
+
+  // Block dotfiles (.git, .env, .DS_Store, etc.) and null bytes
+  if (decodedRel.includes('\0') || decodedRel.split(/[\\/]/).some(seg => seg.startsWith('.'))) {
+    applySecurityHeaders(res, false);
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Acesso negado');
+    return;
+  }
+
   const fullPath = path.resolve(baseDir, decodedRel);
   if (!fullPath.startsWith(baseDir + path.sep) && fullPath !== baseDir) {
+    applySecurityHeaders(res, false);
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Acesso negado');
     return;
@@ -553,6 +769,7 @@ function serveStatic(req, res, pathname) {
 
   fs.stat(fullPath, (err, stats) => {
     if (err || !stats.isFile()) {
+      applySecurityHeaders(res, false);
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('Arquivo não encontrado');
       return;
@@ -560,7 +777,12 @@ function serveStatic(req, res, pathname) {
 
     const ext = path.extname(fullPath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    applySecurityHeaders(res, ext === '.html');
     res.writeHead(200, { 'Content-Type': contentType });
+    if (method === 'HEAD') {
+      res.end();
+      return;
+    }
     fs.createReadStream(fullPath).pipe(res);
   });
 }
@@ -568,6 +790,9 @@ function serveStatic(req, res, pathname) {
 function createAppServer() {
   return http.createServer(async (req, res) => {
     try {
+      if (!req.url || req.url.length > 2048) {
+        return sendJson(res, 414, { error: 'URL muito longa.' });
+      }
       const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
       const pathname = urlObj.pathname;
 
