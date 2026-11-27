@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   
-    <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
   <!-- GOOGLE IDENTITY SERVICES SDK (LOGIN OFICIAL COM GOOGLE) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -108,7 +108,7 @@
   <header class="site-header">
     <div class="brand-logo-wrap" onclick="switchMainView('home')">
       <div class="brand-shield-wrap">
-        <img src="assets/images/aguiar-crest.svg" alt="Brasão Sartoria Aguiar" class="brand-shield-icon">
+        <img src="../assets/images/aguiar-crest.svg" alt="Brasão Sartoria Aguiar" class="brand-shield-icon">
       </div>
       <div class="brand-texts">
         <h1>AGUIAR</h1>
@@ -213,7 +213,7 @@
         <div class="hero-carousel-viewport">
           <!-- Slide 1 -->
           <div class="hero-carousel-slide active" data-index="0" data-spec-left="SPEC: FULL CANVAS CRAFTSMANSHIP" data-spec-right="SUPER 180s WOOL &amp; CASHMERE">
-            <img src="assets/images/hero/slide-1-suit.jpg" alt="Costume Aguiar Privé Full Canvas" class="carousel-slide-img">
+            <img src="../assets/images/hero/slide-1-suit.jpg" alt="Costume Aguiar Privé Full Canvas" class="carousel-slide-img">
             <div class="carousel-slide-overlay">
               <span class="carousel-slide-badge">ALTA COSTURA PRIVÉ</span>
               <h3 class="carousel-slide-title">Costume Bespoke Full Canvas</h3>
@@ -223,7 +223,7 @@
 
           <!-- Slide 2 -->
           <div class="hero-carousel-slide" data-index="1" data-spec-left="SPEC: MASTER TAILOR HANDCRAFT" data-spec-right="38 ANATOMICAL MEASURES">
-            <img src="assets/images/hero/slide-2-tailor.jpg" alt="Mestre Alfaiate Aguiar" class="carousel-slide-img">
+            <img src="../assets/images/hero/slide-2-tailor.jpg" alt="Mestre Alfaiate Aguiar" class="carousel-slide-img">
             <div class="carousel-slide-overlay">
               <span class="carousel-slide-badge">PRECISÃO ARTESANAL</span>
               <h3 class="carousel-slide-title">Mestre Alfaiate &amp; Corte 3D</h3>
@@ -233,7 +233,7 @@
 
           <!-- Slide 3 -->
           <div class="hero-carousel-slide" data-index="2" data-spec-left="SPEC: GURKHA MILITARY WAIST" data-spec-right="LORO PIANA SUPER 150S">
-            <img src="assets/images/hero/slide-3-trousers.jpg?v=2" alt="Calça Sartorial Gurkha" class="carousel-slide-img">
+            <img src="../assets/images/hero/slide-3-trousers.jpg?v=2" alt="Calça Sartorial Gurkha" class="carousel-slide-img">
             <div class="carousel-slide-overlay">
               <span class="carousel-slide-badge">ALFAIATARIA ITALIANA</span>
               <h3 class="carousel-slide-title">Calça Sartorial Cós Gurkha</h3>
@@ -243,7 +243,7 @@
 
           <!-- Slide 4 -->
           <div class="hero-carousel-slide" data-index="3" data-spec-left="SPEC: RARISSIME ARCHIVE" data-spec-right="5.000+ EXCLUSIVE PATTERNS">
-            <img src="assets/images/hero/slide-4-fabrics.jpg" alt="Tecidos Nobres Loro Piana e Scabal" class="carousel-slide-img">
+            <img src="../assets/images/hero/slide-4-fabrics.jpg" alt="Tecidos Nobres Loro Piana e Scabal" class="carousel-slide-img">
             <div class="carousel-slide-overlay">
               <span class="carousel-slide-badge">ACERVO INTERNACIONAL</span>
               <h3 class="carousel-slide-title">Tecidos Loro Piana &amp; Scabal</h3>
@@ -304,7 +304,7 @@
           <div>
             <div class="icon-stage-vintage">
               <div class="category-circle-img-wrap">
-                <img src="assets/images/categories/cat-camisas.jpg" alt="Camisas Sociais Sob Medida" class="category-circle-img">
+                <img src="../assets/images/categories/cat-camisas.jpg" alt="Camisas Sociais Sob Medida" class="category-circle-img">
               </div>
             </div>
             <span class="card-material-tag">Algodão Egípcio Giza 45 &amp; Thomas Mason</span>
@@ -322,7 +322,7 @@
           <div>
             <div class="icon-stage-vintage">
               <div class="category-circle-img-wrap">
-                <img src="assets/images/categories/cat-calcas-gurkha.jpg?v=2" alt="Calças de Alfaiataria Gurkha" class="category-circle-img" style="object-position: center 42%;">
+                <img src="../assets/images/categories/cat-calcas-gurkha.jpg?v=2" alt="Calças de Alfaiataria Gurkha" class="category-circle-img" style="object-position: center 42%;">
               </div>
             </div>
             <span class="card-material-tag">Lã Fria Super 150s &amp; Natural Stretch</span>
@@ -339,7 +339,7 @@
           <div>
             <div class="icon-stage-vintage">
               <div class="category-circle-img-wrap">
-                <img src="assets/images/categories/cat-ternos.jpg?v=3" alt="Ternos e Blazers Privé Full Canvas" class="category-circle-img" style="object-position: center 22%;">
+                <img src="../assets/images/categories/cat-ternos.jpg?v=3" alt="Ternos e Blazers Privé Full Canvas" class="category-circle-img" style="object-position: center 22%;">
               </div>
             </div>
             <span class="card-material-tag">Full Canvas Loro Piana &amp; Scabal</span>
@@ -394,6 +394,13 @@
     </div>
   </main>
 
+  <!-- PRODUCT DETAIL PAGE (BESPOKE PRODUCT VIEW) -->
+  <main id="view-product" class="view-container">
+    <div class="pdp-page-wrap" id="productDetailRoot">
+      <!-- Rendered dynamically by openProductDetail(productId) in app.js -->
+    </div>
+  </main>
+
   <!-- CHECKOUT / PAYMENT AREA -->
   <main id="view-checkout" class="view-container">
     <div class="checkout-page-wrap">
@@ -409,8 +416,8 @@
           <span>&gt;</span>
           <span class="active">3. Pagamento &amp; Finalização</span>
         </div>
-        <div style="font-size: 11px; color: var(--ink-muted);">
-          Perfil: <strong>Arthur Montgomery</strong> • Privé
+        <div id="checkoutMemberProfile" style="font-size: 11px; color: var(--ink-muted);">
+          Perfil: <strong>Visitante</strong>
         </div>
       </div>
 
@@ -540,7 +547,7 @@
               </div>
             </div>
 
-            <button class="btn-confirm-pix" onclick="alert('Pagamento via PIX confirmado! Seu Master Tailor foi notificado e entrará em contato para sua prova.')">
+            <button class="btn-confirm-pix" onclick="processPixPayment()">
               Já Fiz o Pagamento via PIX — Confirmar Pedido →
             </button>
           </div>
@@ -704,7 +711,7 @@
       <div class="concierge-checkout-box" id="box-concierge-content" style="display: none;">
         <div class="concierge-inner-frame">
           <div class="concierge-crest-icon">
-            <img src="assets/images/aguiar-crest.svg" width="48" height="48" alt="Brasão Aguiar Privé" class="concierge-crest-img">
+            <img src="../assets/images/aguiar-crest.svg" width="48" height="48" alt="Brasão Aguiar Privé" class="concierge-crest-img">
           </div>
           <h3>Faturamento Concierge Privé Aguiar</h3>
           <p>Disponível com exclusividade para clientes cadastrados no Clube Privé. A fatura consolidada com prazo estendido (30 ou 60 dias) será encaminhada diretamente ao seu escritório ou concierge particular após a prova das peças.</p>
@@ -805,17 +812,18 @@
           </div>
           <div class="member-info-col">
             <div class="member-name-row">
-              <h3 id="profileMemberName">Arthur Montgomery</h3>
+              <h3 id="profileMemberName">Membro Privé</h3>
               <span class="badge-vip-pill">Membro Privé</span>
             </div>
+            <div class="profile-member-email" id="profileMemberEmail"></div>
             <div class="member-meta-grid">
               <div>
                 <span class="meta-label">ID MEMBRO</span>
-                <span class="meta-val">#AG-1928-88</span>
+                <span class="meta-val" id="profileMemberId">#AG-2026-01</span>
               </div>
               <div>
                 <span class="meta-label">SUÍTE PREFERENCIAL</span>
-                <span class="meta-val">Jardins (SP)</span>
+                <span class="meta-val" id="profileMemberSuite">São Paulo — Jardins</span>
               </div>
               <div>
                 <span class="meta-label">MEDIDAS 3D</span>
@@ -829,15 +837,15 @@
         <div class="profile-nav-tabs">
           <button class="profile-tab-btn active" id="tabOrderAll" onclick="filterProfileOrders('all')">
             <span>Comprados</span>
-            <span class="tab-count-badge" id="countAllOrders">3</span>
+            <span class="tab-count-badge" id="countAllOrders">0</span>
           </button>
           <button class="profile-tab-btn" id="tabOrderProcessing" onclick="filterProfileOrders('processing')">
             <span>Processamento</span>
-            <span class="tab-count-badge" id="countProcessingOrders">1</span>
+            <span class="tab-count-badge" id="countProcessingOrders">0</span>
           </button>
           <button class="profile-tab-btn" id="tabOrderShipping" onclick="filterProfileOrders('shipping')">
             <span>Envio</span>
-            <span class="tab-count-badge" id="countShippingOrders">1</span>
+            <span class="tab-count-badge" id="countShippingOrders">0</span>
           </button>
           <button class="profile-tab-btn profile-tab-catalog" onclick="goToCatalogFromProfile()" title="Ver todos os produtos do atelier">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -886,7 +894,7 @@
       <div class="auth-left-side">
         <div>
           <div class="brand-shield-wrap" style="margin-bottom: 14px;">
-            <img src="assets/images/aguiar-crest.svg" alt="Brasão Sartoria Aguiar" style="width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(164, 123, 54, 0.3));">
+            <img src="../assets/images/aguiar-crest.svg" alt="Brasão Sartoria Aguiar" style="width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(164, 123, 54, 0.3));">
           </div>
           <div class="brand-texts" style="margin-bottom: 24px;">
             <h1 style="font-size: 24px;">AGUIAR</h1>
@@ -936,18 +944,37 @@
             <button class="auth-tab-btn" id="tabBtnSignUp" onclick="setAuthMode('signup')">Novo Cadastro</button>
           </div>
 
+          <div id="authFeedbackBanner" class="auth-feedback-banner" role="alert"></div>
+
+          <!-- INLINE PASSWORD RESET FORM (SHOWN ON "ESQUECEU?") -->
+          <form id="formResetPassword" class="auth-reset-box" style="display:none;" onsubmit="handlePasswordResetSubmit(event)">
+            <h4>Redefinir Senha da Conta</h4>
+            <div class="auth-form-group" style="margin-bottom: 10px;">
+              <label class="auth-label">E-mail Cadastrado</label>
+              <input type="email" class="auth-input" id="resetEmailInput" placeholder="seu.email@exemplo.com" required>
+            </div>
+            <div class="auth-form-group" style="margin-bottom: 10px;">
+              <label class="auth-label">Nova Senha (mín. 6 caracteres)</label>
+              <input type="password" class="auth-input" id="resetNewPasswordInput" placeholder="Digite a nova senha" minlength="6" required>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn-quick-auth" onclick="toggleResetPasswordBox(false)">Cancelar</button>
+              <button type="submit" class="btn-auth-submit" style="width:auto; padding:8px 14px; margin:0;">Salvar Nova Senha</button>
+            </div>
+          </form>
+
           <!-- SIGN IN FORM -->
           <form id="formSignIn" onsubmit="handleAuthSubmit(event, 'signin')">
             <div class="auth-form-group">
-              <label class="auth-label">E-mail ou ID de Membro</label>
-              <input type="email" class="auth-input" id="authEmailInput" value="arthur.vip@aguiar.com" required>
+              <label class="auth-label">Seu E-mail</label>
+              <input type="email" class="auth-input" id="authEmailInput" placeholder="seu.email@exemplo.com" autocomplete="email" required>
             </div>
             <div class="auth-form-group">
               <div style="display:flex; justify-content:space-between;">
                 <label class="auth-label">Senha de Acesso</label>
                 <a href="javascript:void(0)" onclick="forgotPasswordNotice(event)" style="font-size:10px; color:var(--gold-antique); font-weight:700; text-decoration:none;">ESQUECEU?</a>
               </div>
-              <input type="password" class="auth-input" id="authPasswordInput" value="••••••••••••••" required>
+              <input type="password" class="auth-input" id="authPasswordInput" placeholder="Digite sua senha" autocomplete="current-password" required>
             </div>
             <div class="auth-checkbox-row">
               <input type="checkbox" checked id="chkSaveLogin">
@@ -972,7 +999,7 @@
                 </svg>
                 <span>WhatsApp VIP</span>
               </button>
-              <button type="button" class="btn-quick-auth btn-quick-biometry" onclick="quickBiometricAuth()" title="Acessar com biometria facial ou digital">
+              <button type="button" class="btn-quick-auth btn-quick-biometry" onclick="quickBiometricAuth()" title="Entrar com a última conta autenticada neste dispositivo">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 11c0 1.66-1.34 3-3 3s-3-1.34-3-3 1.34-3 3-3 3 1.34 3 3z"/>
                   <path d="M12 2a10 10 0 0 0-10 10c0 4.99 3.65 9.12 8.44 9.88"/>
@@ -980,7 +1007,7 @@
                   <path d="M17 11c0 4.42-3.58 8-8 8"/>
                   <path d="M20 11c0 6.63-5.37 12-12 12"/>
                 </svg>
-                <span>Biometria / Digital</span>
+                <span>Acesso Rápido</span>
               </button>
             </div>
           </form>
@@ -989,38 +1016,38 @@
           <form id="formSignUp" style="display:none;" onsubmit="handleAuthSubmit(event, 'signup')">
             <div class="auth-form-group">
               <label class="auth-label">Nome Completo</label>
-              <input type="text" class="auth-input" placeholder="Ex: Arthur Montgomery" required>
+              <input type="text" class="auth-input" id="signUpName" placeholder="Ex: João Silva" autocomplete="name" required>
             </div>
             <div class="auth-form-group">
               <label class="auth-label">E-mail Pessoal ou Corporativo</label>
-              <input type="email" class="auth-input" placeholder="arthur.montgomery@executive.com" required>
+              <input type="email" class="auth-input" id="signUpEmail" placeholder="seu.email@exemplo.com" autocomplete="email" required>
             </div>
             <div class="auth-row-dual">
               <div class="auth-form-group">
                 <label class="auth-label">WhatsApp Concierge</label>
-                <input type="tel" class="auth-input" placeholder="+55 11 98844-0020">
+                <input type="tel" class="auth-input" id="signUpPhone" placeholder="+55 11 99999-0000" autocomplete="tel">
               </div>
               <div class="auth-form-group">
                 <label class="auth-label">Suíte Preferencial</label>
-                <select class="auth-input" style="cursor:pointer;">
-                  <option>São Paulo — Jardins</option>
-                  <option>Milão — Montenapoleone</option>
-                  <option>Londres — Savile Row</option>
+                <select class="auth-input" id="signUpSuite" style="cursor:pointer;">
+                  <option value="São Paulo — Jardins">São Paulo — Jardins</option>
+                  <option value="Milão — Montenapoleone">Milão — Montenapoleone</option>
+                  <option value="Londres — Savile Row">Londres — Savile Row</option>
                 </select>
               </div>
             </div>
             <div class="auth-row-dual">
               <div class="auth-form-group">
-                <label class="auth-label">Criar Senha Privé</label>
-                <input type="password" class="auth-input" placeholder="••••••••••••" required>
+                <label class="auth-label">Criar Senha Privé (mín. 6)</label>
+                <input type="password" class="auth-input" id="signUpPassword" placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="new-password" required>
               </div>
               <div class="auth-form-group">
                 <label class="auth-label">Confirmar Senha</label>
-                <input type="password" class="auth-input" placeholder="••••••••••••" required>
+                <input type="password" class="auth-input" id="signUpPasswordConfirm" placeholder="Repita sua senha" minlength="6" autocomplete="new-password" required>
               </div>
             </div>
             <div class="auth-checkbox-row">
-              <input type="checkbox" checked id="chkTerms">
+              <input type="checkbox" checked id="chkTerms" required>
               <label for="chkTerms">Aceito os Termos de Confidencialidade e Atendimento Privé</label>
             </div>
             <button type="submit" class="btn-auth-submit">
@@ -1095,7 +1122,7 @@
   </div>
 
   <!-- SCRIPT -->
-  <script src="js/app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
 

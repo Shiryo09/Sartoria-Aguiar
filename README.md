@@ -25,13 +25,14 @@ O site adapta automaticamente sua paleta com base na configuração do navegador
 ```
 Sartoria-Aguiar/
 │
-├── index.html                   # Estrutura HTML5 semântica e limpa
+├── server.js                    # Servidor backend Node.js (arquivos estáticos + API de auth, pedidos e avaliações)
+├── package.json                 # Scripts de inicialização (npm start / npm run dev)
+├── data/                        # Banco JSON criado automaticamente ao iniciar o servidor (data/db.json)
 │
-├── css/
-│   └── style.css                # Folha de estilos: variáveis dinâmicas de tema, grid, animações e responsividade
-│
-├── js/
-│   └── app.js                   # Lógica interativa: detecção de tema, sacola lateral (drawer), catálogo e checkout PIX
+├── src/
+│   ├── index.html               # Estrutura HTML5 semântica e limpa
+│   ├── style.css                # Folha de estilos: variáveis dinâmicas de tema, grid, animações e responsividade
+│   └── app.js                   # Lógica interativa: integração com API, sacola, detalhes do produto e checkout
 │
 └── assets/
     ├── icons/                   # Ícones vetoriais de alfaiataria em formato SVG
@@ -47,7 +48,24 @@ Sartoria-Aguiar/
 
 ---
 
-## 🚀 Como Executar
+## 🚀 Como Executar com o Servidor Backend
 
-Basta abrir o arquivo [index.html](file:///C:/Users/tiona/OneDrive/Desktop/Projetos/Sartoria-Aguiar/index.html) em qualquer navegador web (Google Chrome, Edge, Safari, Firefox) ou utilizar a extensão **Live Server** no VS Code. Nenhuma dependência externa, pacote npm ou compilador é necessário.
-Basta abrir o arquivo [index.html](file:///C:/Users/tiona/OneDrive/Desktop/Projetos/Sartoria-Aguiar/index.html) em qualquer navegador web (Google Chrome, Edge, Safari, Firefox) ou utilizar a extensão **Live Server** no VS Code. Nenhuma dependência externa, pacote npm ou compilador é necessário.
+Pré-requisito: **Node.js 18+** instalado (nenhuma dependência externa precisa ser baixada com `npm install`).
+
+1. No terminal, acesse a pasta do projeto:
+   ```bash
+   cd Sartoria-Aguiar
+   ```
+2. Inicie o servidor backend:
+   ```bash
+   npm start
+   ```
+   *(ou `node server.js`)*
+3. Abra no navegador:
+   - **http://127.0.0.1:3000**
+
+O servidor serve o site completo (`src/` e `assets/`) e disponibiliza a API REST com persistência em `data/db.json`:
+- `POST /api/auth/register` • `POST /api/auth/login` • `POST /api/auth/reset-password` • `POST /api/auth/logout` • `GET /api/auth/me`
+- `GET /api/orders` • `POST /api/orders`
+- `GET /api/reviews` • `POST /api/reviews`
+- `GET /api/health`
