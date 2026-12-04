@@ -31,6 +31,11 @@
       --gold-rich: #BD9148;          /* Bright warm brass */
       --gold-faint: rgba(164, 123, 54, 0.12); /* Subtle gold halo / badge tint */
 
+      --grad-canvas: radial-gradient(ellipse 85% 50% at 82% 0%, rgba(189, 145, 72, 0.10) 0%, transparent 62%), radial-gradient(ellipse 65% 45% at 12% 38%, rgba(164, 123, 54, 0.06) 0%, transparent 58%);
+      --grad-surface: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-card) 100%);
+      --grad-featured: radial-gradient(circle at top right, var(--gold-faint) 0%, transparent 55%), linear-gradient(160deg, var(--bg-surface) 0%, var(--bg-card) 100%);
+      --grad-gold: linear-gradient(135deg, var(--gold-antique) 0%, var(--gold-rich) 52%, var(--gold-antique) 100%);
+
       --art-halo: radial-gradient(circle, #FFFFFF 0%, #FAF6EE 75%);
       --shadow-card: 0 10px 30px rgba(24, 22, 20, 0.06);
       --shadow-float: 0 14px 35px rgba(24, 22, 20, 0.08);
@@ -239,6 +244,8 @@
 
     body {
       background-color: var(--bg-canvas);
+      background-image: var(--grad-canvas);
+      background-attachment: fixed;
       color: var(--ink-primary);
       font-family: var(--font-sans);
       min-height: 100vh;
@@ -757,7 +764,11 @@
 
     .hero-rotating-word {
       display: inline-block;
-      color: var(--gold-antique);
+      background: var(--grad-gold);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
       font-style: italic;
       font-weight: 400;
       transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, filter 0.32s ease;
@@ -819,7 +830,7 @@
       transition: var(--transition-smooth);
     }
     .btn-ink-primary:hover {
-      background: var(--gold-antique);
+      background: var(--grad-gold);
       border-color: var(--gold-antique);
       color: #FFFFFF;
       transform: translateY(-2px);
@@ -860,7 +871,7 @@
 
     /* Right Suit Architectural Card & Hero Carousel */
     .hero-art-frame {
-      background: var(--bg-surface);
+      background: var(--grad-featured);
       border: 1px solid var(--border-tailor);
       border-radius: 8px;
       padding: 22px 22px 18px 22px;
@@ -1066,7 +1077,7 @@
       padding: 0 40px;
     }
     .heritage-bar {
-      background: var(--bg-surface);
+      background: var(--grad-surface);
       border: 1px solid var(--border-tailor);
       border-radius: 6px;
       padding: 26px 40px;
@@ -1085,7 +1096,7 @@
       top: 15%;
       height: 70%;
       width: 1px;
-      background: var(--border-tailor);
+      background: linear-gradient(to bottom, transparent, var(--border-tailor), transparent);
     }
     .metric-item h3 {
       font-family: var(--font-display);
@@ -1153,7 +1164,7 @@
     }
 
     .acervo-card {
-      background: var(--bg-surface);
+      background: var(--grad-surface);
       border: 1px solid var(--border-tailor);
       border-radius: 8px;
       padding: 38px 30px;
@@ -1172,7 +1183,7 @@
     }
     .acervo-card.featured {
       border: 1.5px solid var(--gold-antique);
-      background: var(--bg-surface);
+      background: var(--grad-featured);
       box-shadow: 0 8px 30px rgba(164, 123, 54, 0.12);
     }
     .acervo-featured-badge {
@@ -1284,7 +1295,7 @@
       padding: 0 40px;
     }
     .club-banner {
-      background: var(--bg-surface);
+      background: var(--grad-featured);
       border: 1px solid var(--border-tailor);
       border-radius: 8px;
       padding: 40px 50px;
@@ -1303,7 +1314,7 @@
       height: 64px;
       border-radius: 50%;
       border: 1.5px solid var(--gold-antique);
-      background: var(--bg-card);
+      background: radial-gradient(circle at 30% 30%, var(--gold-faint), var(--bg-card) 75%);
       font-family: var(--font-monogram);
       font-size: 26px;
       font-weight: 800;
@@ -1355,7 +1366,7 @@
     /* 6. SITE FOOTER                                           */
     /* ======================================================== */
     footer.site-footer {
-      background: var(--bg-surface);
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-canvas) 100%);
       border-top: 1px solid var(--border-tailor);
       padding: 50px 60px;
       display: grid;
@@ -4100,7 +4111,7 @@
       gap: 28px;
     }
     .product-card {
-      background: var(--bg-surface);
+      background: var(--grad-surface);
       border: 1px solid var(--border-tailor);
       border-radius: 8px;
       overflow: hidden;
@@ -4275,7 +4286,7 @@
       gap: 6px;
     }
     .btn-add-product:hover {
-      background: var(--gold-antique);
+      background: var(--grad-gold);
       border-color: var(--gold-antique);
       color: #FFFFFF;
     }
@@ -4680,7 +4691,7 @@
     }
 
     .pdp-price-card {
-      background: var(--bg-card);
+      background: var(--grad-featured);
       border: 1px solid var(--border-card);
       border-radius: 6px;
       padding: 16px 20px;
@@ -4968,7 +4979,7 @@
       transition: var(--transition-smooth);
     }
     .pdp-btn-primary:hover {
-      background: var(--gold-antique);
+      background: var(--grad-gold);
       border-color: var(--gold-antique);
       color: #FFFFFF;
     }
@@ -5227,7 +5238,7 @@
     }
     .pdp-bar-fill {
       height: 100%;
-      background: var(--gold-antique);
+      background: var(--grad-gold);
       border-radius: 4px;
     }
     .pdp-review-form-card {
