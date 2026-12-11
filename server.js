@@ -1,7 +1,5 @@
-// ========================================================
-// SARTORIA AGUIAR — BACKEND SERVER (HARDENED NODE.JS)
-// Static Asset Server + Secure REST API
-// ========================================================
+// Servidor principal da Sartoria Aguiar (Node.js puro)
+// Entrega os arquivos do site e cuida da API de login, pedidos e avaliações
 
 const http = require('http');
 const fs = require('fs');
@@ -29,7 +27,7 @@ const ALLOWED_FIT_FEEDBACK = new Set([
   'Confortável / Fluido'
 ]);
 
-// Authoritative server-side catalog for order price validation
+// Preços oficiais no servidor para ninguém adulterar o valor pelo navegador
 const PRODUCT_CATALOG_META = {
   'prod-camisa-giza': {
     name: 'Camisa Social Bespoke — Giza 45',
@@ -93,9 +91,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-// ========================================================
-// RATE LIMITER (SLIDING WINDOW PER IP)
-// ========================================================
+// Controle simples de requisições por IP para segurar tentativas em excesso
 const rateBuckets = new Map();
 
 function getClientIp(req) {
@@ -131,9 +127,7 @@ function checkRateLimit(bucketKey, limit, windowMs) {
   return { allowed: true, retryAfterSec: 0 };
 }
 
-// ========================================================
-// JSON PERSISTENCE STORE (data/db.json)
-// ========================================================
+// Persistência local em arquivo JSON (data/db.json)
 function ensureDb() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
@@ -175,9 +169,7 @@ function writeDb(db) {
   fs.renameSync(tmp, DB_FILE);
 }
 
-// ========================================================
-// SECURITY HEADERS & SANITIZATION HELPERS
-// ========================================================
+// Cabeçalhos de segurança e limpeza de textos recebidos
 function applySecurityHeaders(res, isHtml = false) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -227,7 +219,7 @@ function isHttpsRequest(req) {
 function isSameOriginWrite(req) {
   const origin = req.headers.origin;
   const host = req.headers['x-forwarded-host'] || req.headers.host;
-  if (!origin) return true; // Non-browser clients or same-origin without Origin header
+  if (!origin) return true; // requisições sem Origin (ex: curl ou acesso direto)
   if (!host) return false;
   try {
     const parsedOrigin = new URL(origin);
@@ -237,9 +229,7 @@ function isSameOriginWrite(req) {
   }
 }
 
-// ========================================================
-// AUTH & CRYPTO HELPERS
-// ========================================================
+// Funções de senha, hash e assinatura da sessão
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
@@ -299,7 +289,7 @@ function parseCookies(req) {
       try {
         out[k] = decodeURIComponent(v);
       } catch (e) {
-        // Ignore malformed cookie encoding
+        // ignora cookie com codificação quebrada
       }
     }
   });
@@ -355,9 +345,7 @@ function getAuthenticatedUser(req, db) {
   return db.users[normalizeEmail(decoded.email)] || null;
 }
 
-// ========================================================
-// HTTP HELPERS
-// ========================================================
+// Helpers para ler o corpo da requisição e devolver JSON
 function sendJson(res, statusCode, payload, extraHeaders = {}) {
   applySecurityHeaders(res, false);
   res.writeHead(statusCode, {
@@ -373,7 +361,7 @@ function readJsonBody(req) {
     let raw = '';
     req.on('data', chunk => {
       raw += chunk;
-      if (raw.length > 262144) { // 256 KB limit
+      if (raw.length > 262144) { // trava em 256 KB para evitar abuso de memória
         reject(new Error('PAYLOAD_TOO_LARGE'));
         req.destroy();
       }
@@ -398,19 +386,17 @@ function formatBRL(amount) {
   return Number(amount || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-// ========================================================
-// API ROUTER
-// ========================================================
+// Rotas da API (/api/*)
 async function handleApiRequest(req, res, pathname, urlObj) {
   const method = req.method.toUpperCase();
   const clientIp = getClientIp(req);
 
-  // CSRF / Origin check on state-changing requests
+  // Bloqueia POST/PUT/DELETE vindo de outros sites (proteção contra CSRF)
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && !isSameOriginWrite(req)) {
     return sendJson(res, 403, { error: 'Origem da requisição não autorizada.' });
   }
 
-  // Global API rate limit: 120 req/min per IP
+  // Limite geral de 120 chamadas por minuto por IP
   const globalLimit = checkRateLimit(`api:${clientIp}`, 120, 60 * 1000);
   if (!globalLimit.allowed) {
     return sendJson(
@@ -499,7 +485,7 @@ async function handleApiRequest(req, res, pathname, urlObj) {
 
     const db = readDb();
     const user = db.users[email];
-    // Uniform response prevents user enumeration
+    // Mesma resposta para e-mail inexistente ou senha errada, para não vazar contas cadastradas
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return sendJson(res, 401, { error: 'E-mail ou senha inválidos.', code: 'INVALID_CREDENTIALS' });
     }
@@ -636,7 +622,7 @@ async function handleApiRequest(req, res, pathname, urlObj) {
       });
     }
 
-    // Anonymous guest checkout does not expose or share a public _guest order bucket
+    // Compra sem login não grava no histórico compartilhado para não expor dados entre visitantes
     return sendJson(res, 201, {
       created: createdOrders,
       orders: []
@@ -707,9 +693,7 @@ async function handleApiRequest(req, res, pathname, urlObj) {
   return sendJson(res, 404, { error: 'Rota da API não encontrada.' });
 }
 
-// ========================================================
-// STATIC FILE SERVER (/src/* and /assets/*)
-// ========================================================
+// Entrega dos arquivos estáticos (/src/* e /assets/*)
 function serveStatic(req, res, pathname) {
   const method = req.method.toUpperCase();
   if (method !== 'GET' && method !== 'HEAD') {
@@ -751,7 +735,7 @@ function serveStatic(req, res, pathname) {
     return;
   }
 
-  // Block dotfiles (.git, .env, .DS_Store, etc.) and null bytes
+  // Não deixa acessar arquivos ocultos (.git, .env, etc.) nem caminho com byte nulo
   if (decodedRel.includes('\0') || decodedRel.split(/[\\/]/).some(seg => seg.startsWith('.'))) {
     applySecurityHeaders(res, false);
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });

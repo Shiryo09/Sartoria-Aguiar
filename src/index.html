@@ -9,12 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="style.css">
-  <!-- GOOGLE IDENTITY SERVICES SDK (LOGIN OFICIAL COM GOOGLE) -->
+  <!-- SDK oficial do Google para login com a Conta Google -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
-  <!-- FAST VIEW SWITCHER BAR (CONSOLIDATED INTO A SINGLE PROFESSIONAL DROPDOWN) -->
+  <!-- Barra superior com o seletor rápido de telas -->
   <div class="view-switcher-bar">
     <span class="switcher-brand-title">Aguiar Bespoke Tailoring:</span>
     
@@ -32,7 +32,7 @@
         </svg>
       </button>
 
-      <!-- DROPDOWN POPOVER MENU -->
+      <!-- Menu suspenso de navegação -->
       <div class="view-dropdown-menu" id="viewDropdownMenu">
         <div class="dropdown-group-title">TELAS DO ATELIER</div>
         
@@ -104,7 +104,7 @@
     </div>
   </div>
 
-  <!-- SITE HEADER -->
+  <!-- Cabeçalho principal do site -->
   <header class="site-header">
     <div class="brand-logo-wrap" onclick="switchMainView('home')">
       <div class="brand-shield-wrap">
@@ -127,7 +127,7 @@
     </nav>
 
     <div class="header-actions">
-      <!-- THEME TOGGLE HEADER BUTTON -->
+      <!-- Botão para alternar entre tema claro e escuro -->
       <button class="btn-theme-header" onclick="toggleTheme()" title="Alternar Modo Claro / Escuro">
         <span id="themeHeaderIcon" class="theme-icon-wrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg></span>
       </button>
@@ -160,7 +160,7 @@
     </div>
   </header>
 
-  <!-- HOME PAGE -->
+  <!-- Página inicial -->
   <main id="view-home" class="view-container active-view">
     
     <section class="hero-section">
@@ -193,7 +193,7 @@
       </div>
 
       <div class="hero-art-frame" id="heroCarouselFrame">
-        <!-- TOP PROGRESS BARS (STORIES STYLE) -->
+        <!-- Barrinhas de progresso do carrossel (estilo stories) -->
         <div class="carousel-top-bar" aria-label="Indicador de slides">
           <div class="carousel-progress-track" onclick="setHeroSlide(0)" title="Costume Full Canvas">
             <div class="carousel-progress-fill" id="carouselProgress0"></div>
@@ -209,9 +209,9 @@
           </div>
         </div>
 
-        <!-- CAROUSEL SLIDES VIEWPORT -->
+        <!-- Área dos slides do carrossel -->
         <div class="hero-carousel-viewport">
-          <!-- Slide 1 -->
+          <!-- Slide 1: Costume Full Canvas -->
           <div class="hero-carousel-slide active" data-index="0" data-spec-left="SPEC: FULL CANVAS CRAFTSMANSHIP" data-spec-right="SUPER 180s WOOL &amp; CASHMERE">
             <img src="../assets/images/hero/slide-1-suit.jpg" alt="Costume Aguiar Privé Full Canvas" class="carousel-slide-img">
             <div class="carousel-slide-overlay">
@@ -221,7 +221,7 @@
             </div>
           </div>
 
-          <!-- Slide 2 -->
+          <!-- Slide 2: Mestre Alfaiate -->
           <div class="hero-carousel-slide" data-index="1" data-spec-left="SPEC: MASTER TAILOR HANDCRAFT" data-spec-right="38 ANATOMICAL MEASURES">
             <img src="../assets/images/hero/slide-2-tailor.jpg" alt="Mestre Alfaiate Aguiar" class="carousel-slide-img">
             <div class="carousel-slide-overlay">
@@ -231,7 +231,7 @@
             </div>
           </div>
 
-          <!-- Slide 3 -->
+          <!-- Slide 3: Calça Gurkha -->
           <div class="hero-carousel-slide" data-index="2" data-spec-left="SPEC: GURKHA MILITARY WAIST" data-spec-right="LORO PIANA SUPER 150S">
             <img src="../assets/images/hero/slide-3-trousers.jpg?v=2" alt="Calça Sartorial Gurkha" class="carousel-slide-img">
             <div class="carousel-slide-overlay">
@@ -241,7 +241,7 @@
             </div>
           </div>
 
-          <!-- Slide 4 -->
+          <!-- Slide 4: Tecidos -->
           <div class="hero-carousel-slide" data-index="3" data-spec-left="SPEC: RARISSIME ARCHIVE" data-spec-right="5.000+ EXCLUSIVE PATTERNS">
             <img src="../assets/images/hero/slide-4-fabrics.jpg" alt="Tecidos Nobres Loro Piana e Scabal" class="carousel-slide-img">
             <div class="carousel-slide-overlay">
@@ -251,12 +251,12 @@
             </div>
           </div>
 
-          <!-- NAVIGATION ARROWS -->
+          <!-- Setas de navegação do carrossel -->
           <button class="carousel-nav-btn prev" onclick="prevHeroSlide(event)" title="Slide anterior" aria-label="Anterior">‹</button>
           <button class="carousel-nav-btn next" onclick="nextHeroSlide(event)" title="Próximo slide" aria-label="Próximo">›</button>
         </div>
 
-        <!-- FOOTER DYNAMIC SPECIFICATION -->
+        <!-- Especificação dinâmica no rodapé do quadro -->
         <div class="art-frame-footer">
           <span id="heroCarouselSpecLeft">SPEC: FULL CANVAS CRAFTSMANSHIP</span>
           <span id="heroCarouselSpecRight">SUPER 180s WOOL &amp; CASHMERE</span>
@@ -264,7 +264,7 @@
       </div>
     </section>
 
-    <!-- Metrics -->
+    <!-- Faixa de números e diferenciais do atelier -->
     <div class="heritage-bar-wrap">
       <div class="heritage-bar">
         <div class="metric-item">
@@ -290,7 +290,7 @@
       </div>
     </div>
 
-    <!-- Acervo Sartorial -->
+    <!-- Pilares da alfaiataria (camisas, calças e ternos) -->
     <section class="acervo-section" id="acervo">
       <div class="section-vintage-header">
         <span class="vintage-tag">O Acervo Sartorial</span>
@@ -299,7 +299,7 @@
       </div>
 
       <div class="acervo-grid">
-        <!-- Camisas -->
+        <!-- Pilar de camisas -->
         <div class="acervo-card">
           <div>
             <div class="icon-stage-vintage">
@@ -316,7 +316,7 @@
           </div>
         </div>
 
-        <!-- Calças -->
+        <!-- Pilar de calças (destaque) -->
         <div class="acervo-card featured">
           <div class="acervo-featured-badge">Mais Solicitado</div>
           <div>
@@ -334,7 +334,7 @@
           </div>
         </div>
 
-        <!-- Ternos -->
+        <!-- Pilar de ternos -->
         <div class="acervo-card">
           <div>
             <div class="icon-stage-vintage">
@@ -353,7 +353,7 @@
       </div>
     </section>
 
-    <!-- ACERVO SOB MEDIDA — PRODUTOS EM DESTAQUE (DIRETO NA PARTE DE BAIXO DOS PILARES) -->
+    <!-- Catálogo principal com as peças disponíveis -->
     <section class="acervo-produtos-section" id="acervo-produtos">
       <div class="section-vintage-header">
         <span class="vintage-tag">Peças Exclusivas Sob Encomenda</span>
@@ -361,7 +361,7 @@
         <p>Selecione as peças que deseja confeccionar. Cada criação é talhada individualmente com base em suas 38 medidas anatômicas e tecidos europeus nobres.</p>
       </div>
 
-      <!-- Filter Tabs -->
+      <!-- Filtros por categoria -->
       <div class="products-filter-bar">
         <button class="filter-tab-btn active" id="filter-btn-todos" onclick="filterProducts('todos')">Todos os Trajes</button>
         <button class="filter-tab-btn" id="filter-btn-camisas" onclick="filterProducts('camisas')">Camisas Sociais</button>
@@ -369,11 +369,11 @@
         <button class="filter-tab-btn" id="filter-btn-ternos" onclick="filterProducts('ternos')">Ternos &amp; Blazers</button>
       </div>
 
-      <!-- Products Grid (rendered dynamically by app.js) -->
+      <!-- Grade de produtos preenchida pelo app.js -->
       <div class="products-catalog-grid" id="productsCatalogGrid"></div>
     </section>
 
-    <!-- Clube Banner -->
+    <!-- Banner de convite para o Clube Aguiar Privé -->
     <div class="club-banner-wrap" id="atelier">
       <div class="club-banner">
         <div class="club-banner-left">
@@ -394,14 +394,14 @@
     </div>
   </main>
 
-  <!-- PRODUCT DETAIL PAGE (BESPOKE PRODUCT VIEW) -->
+  <!-- Tela de detalhes do produto (montada ao clicar em uma peça) -->
   <main id="view-product" class="view-container">
     <div class="pdp-page-wrap" id="productDetailRoot">
-      <!-- Rendered dynamically by openProductDetail(productId) in app.js -->
+      <!-- Conteúdo inserido por openProductDetail(productId) no app.js -->
     </div>
   </main>
 
-  <!-- CHECKOUT / PAYMENT AREA -->
+  <!-- Tela de checkout e pagamento -->
   <main id="view-checkout" class="view-container">
     <div class="checkout-page-wrap">
       
@@ -421,7 +421,7 @@
         </div>
       </div>
 
-      <!-- Items List Recap (dynamically synchronized with cart state) -->
+      <!-- Resumo das peças selecionadas (sincronizado com a sacola) -->
       <div class="checkout-items-card" id="checkoutItemsCard">
         <div class="checkout-card-header">
           Itens Encomendados • Resumo da Confecção Sob Medida
@@ -459,7 +459,7 @@
         </div>
       </div>
 
-      <!-- PIX Box -->
+      <!-- Pagamento via PIX -->
       <div class="pix-checkout-box" id="box-pix-content">
         <div class="pix-split-layout">
           
@@ -554,16 +554,16 @@
         </div>
       </div>
 
-      <!-- CREDIT CARD BOX -->
+      <!-- Pagamento via cartão de crédito -->
       <div class="card-checkout-box" id="box-card-content" style="display: none;">
         <div class="card-checkout-split">
           
-          <!-- LEFT: Virtual Luxury Bespoke Card Preview & Autofill -->
+          <!-- Lado esquerdo: prévia visual do cartão e preenchimento de teste -->
           <div class="virtual-card-wrapper">
             <div class="luxury-credit-card" id="virtualCardPreview">
               <div class="card-top-row">
                 <div class="card-chip-svg">
-                  <!-- Golden EMV Chip & Contactless -->
+                  <!-- Chip dourado e ícone de aproximação -->
                   <svg width="42" height="30" viewBox="0 0 44 32" fill="none">
                     <rect width="44" height="32" rx="4" fill="url(#chip-gold-grad)"/>
                     <rect x="2" y="2" width="40" height="28" rx="3" stroke="#8F6627" stroke-width="0.8"/>
@@ -599,7 +599,7 @@
               </div>
             </div>
 
-            <!-- Auto-fill hypothetical card test button -->
+            <!-- Botão para preencher um cartão fictício de teste -->
             <button type="button" class="btn-autofill-card" onclick="autoFillHypotheticalCard()">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line><circle cx="6" cy="15" r="1" fill="currentColor"></circle></svg>
               <span>Auto-preencher Cartão Hipotético (Simulação Rápida)</span>
@@ -609,7 +609,7 @@
             </div>
           </div>
 
-          <!-- RIGHT: Card Form & Installment Options -->
+          <!-- Lado direito: formulário do cartão e parcelamento -->
           <div class="card-form-side">
             <div class="card-step-badge">
               <span class="step-num">ETAPA 1</span>
@@ -652,7 +652,7 @@
               </div>
             </div>
 
-            <!-- STEP 2: INSTALLMENTS SELECTION (Visible after card is added/filled) -->
+            <!-- Etapa 2: escolha de parcelas (abre depois de validar o cartão) -->
             <div class="card-installments-section" id="cardInstallmentsSection" style="display: none;">
               <div class="card-step-badge active-step">
                 <span class="step-num">ETAPA 2</span>
@@ -673,11 +673,11 @@
               <div class="installment-select-group">
                 <label for="installmentSelect">Em quantas vezes deseja parcelar?</label>
                 <select id="installmentSelect" class="installment-dropdown" onchange="handleInstallmentChange(this.value)">
-                  <!-- Dynamically populated options from 1x to 12x -->
+                  <!-- Opções de 1x a 12x preenchidas via JavaScript -->
                 </select>
               </div>
 
-              <!-- Installment Breakdown Card -->
+              <!-- Resumo do parcelamento -->
               <div class="installment-summary-card">
                 <div class="inst-line">
                   <span>Valor das Peças:</span>
@@ -707,7 +707,7 @@
         </div>
       </div>
 
-      <!-- CONCIERGE BILLING BOX -->
+      <!-- Faturamento direto via Concierge -->
       <div class="concierge-checkout-box" id="box-concierge-content" style="display: none;">
         <div class="concierge-inner-frame">
           <div class="concierge-crest-icon">
@@ -728,7 +728,7 @@
     </div>
   </main>
 
-  <!-- CART FLYOUT DRAWER -->
+  <!-- Gaveta lateral da sacola de compras -->
   <div class="cart-scrim-backdrop" id="cartBackdrop" onclick="toggleCartDrawer(false)"></div>
   
   <aside class="cart-flyout-drawer" id="cartDrawer">
@@ -747,7 +747,7 @@
         </div>
       </div>
 
-      <!-- DYNAMIC ITEMS LIST OR EMPTY STATE (RENDERED BY JS) -->
+      <!-- Lista de itens ou aviso de sacola vazia (controlado pelo app.js) -->
       <div class="drawer-items-list" id="drawerItemsList"></div>
 
       <div class="drawer-vip-box">
@@ -790,12 +790,12 @@
     </div>
   </aside>
 
-  <!-- PROFILE / MEMBER LOUNGE FLYOUT DRAWER -->
+  <!-- Gaveta lateral do perfil e pedidos do membro -->
   <div class="profile-scrim-backdrop" id="profileBackdrop" onclick="toggleProfileDrawer(false)"></div>
 
   <aside class="profile-flyout-drawer" id="profileDrawer">
     <div style="display: flex; flex-direction: column; height: 100%; min-height: 0;">
-      <!-- TOP HEADER -->
+      <!-- Cabeçalho do perfil -->
       <div class="profile-drawer-header">
         <div class="profile-drawer-top">
           <div class="profile-drawer-title">
@@ -805,7 +805,7 @@
           <button class="btn-drawer-close" onclick="toggleProfileDrawer(false)" title="Fechar Menu">✕</button>
         </div>
 
-        <!-- MEMBER CARD -->
+        <!-- Cartão com os dados do membro -->
         <div class="member-identity-card">
           <div class="member-avatar-col">
             <div class="member-avatar-circle" id="profileAvatarMonogram">AM</div>
@@ -833,7 +833,7 @@
           </div>
         </div>
 
-        <!-- FILTER TABS: COMPRADOS, PROCESSAMENTO, ENVIO, TODOS OS PRODUTOS -->
+        <!-- Abas de filtro dos pedidos -->
         <div class="profile-nav-tabs">
           <button class="profile-tab-btn active" id="tabOrderAll" onclick="filterProfileOrders('all')">
             <span>Comprados</span>
@@ -859,12 +859,12 @@
         </div>
       </div>
 
-      <!-- ORDERS LIST / CONTENT AREA -->
+      <!-- Lista de pedidos do cliente -->
       <div class="profile-orders-scroll" id="profileOrdersContainer">
-        <!-- RENDERED BY JAVASCRIPT -->
+        <!-- Conteúdo preenchido pelo JavaScript -->
       </div>
 
-      <!-- DRAWER FOOTER ACTIONS -->
+      <!-- Rodapé da gaveta de perfil -->
       <div class="profile-drawer-footer">
         <div class="profile-footer-concierge">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -886,7 +886,7 @@
     </div>
   </aside>
 
-  <!-- AUTH MODAL (SIGN IN & SIGN UP) -->
+  <!-- Modal de login e cadastro -->
   <div class="auth-overlay-modal" id="authModal">
     <div class="auth-card-frame">
       <button class="btn-auth-close" onclick="closeAuthModal()" title="Fechar">✕</button>
@@ -946,7 +946,7 @@
 
           <div id="authFeedbackBanner" class="auth-feedback-banner" role="alert"></div>
 
-          <!-- INLINE CHANGE PASSWORD FORM (ONLY WHEN AUTHENTICATED) -->
+          <!-- Troca de senha rápida quando o usuário já está logado -->
           <form id="formResetPassword" class="auth-reset-box" style="display:none;" onsubmit="handlePasswordResetSubmit(event)">
             <h4>Alterar Senha da Conta</h4>
             <div class="auth-form-group" style="margin-bottom: 10px;">
@@ -963,7 +963,7 @@
             </div>
           </form>
 
-          <!-- SIGN IN FORM -->
+          <!-- Formulário de login -->
           <form id="formSignIn" onsubmit="handleAuthSubmit(event, 'signin')">
             <div class="auth-form-group">
               <label class="auth-label">Seu E-mail</label>
@@ -1012,7 +1012,7 @@
             </div>
           </form>
 
-          <!-- SIGN UP FORM -->
+          <!-- Formulário de novo cadastro -->
           <form id="formSignUp" style="display:none;" onsubmit="handleAuthSubmit(event, 'signup')">
             <div class="auth-form-group">
               <label class="auth-label">Nome Completo</label>
@@ -1077,7 +1077,7 @@
     </div>
   </div>
 
-  <!-- FOOTER -->
+  <!-- Rodapé da página -->
   <footer class="site-footer">
     <div class="footer-col">
       <div class="brand-footer-logo">
@@ -1115,13 +1115,13 @@
     </div>
   </footer>
 
-  <!-- TOAST NOTICE -->
+  <!-- Aviso flutuante (toast) -->
   <div id="toastNotice" class="toast-notice">
     <span id="toastNoticeText">Item adicionado à sacola</span>
     <button onclick="toggleCartDrawer(true)">Ver Sacola</button>
   </div>
 
-  <!-- SCRIPT -->
+  <!-- Script principal -->
   <script src="app.js"></script>
 </body>
 </html>

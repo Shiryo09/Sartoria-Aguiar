@@ -1,9 +1,6 @@
-// ========================================================
-// SARTORIA AGUIAR — BESPOKE TAILORING (EST. 1928)
-// Core Application Logic & State Management
-// ========================================================
+// Lógica principal da Sartoria Aguiar (catálogo, sacola, conta e detalhes)
 
-// 1. PRODUCTS CATALOG DATA
+// Catálogo de peças do atelier
 const PRODUCTS_CATALOG = [
   {
     id: 'prod-camisa-giza',
@@ -97,10 +94,10 @@ const PRODUCTS_CATALOG = [
   }
 ];
 
-// 2. SHOPPING CART STATE (Initially empty as requested)
+// A sacola sempre vazia até o cliente escolher uma peça
 let cart = [];
 
-// Helper: Format currency
+// Formatação de moeda em reais (BRL)
 function formatBRL(amount) {
   return amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
@@ -122,7 +119,7 @@ function safeImageUrl(src) {
   return '';
 }
 
-// 3. NAVIGATION & VIEW SWITCHING
+// Troca entre as telas principais (início, detalhes do produto e checkout)
 function switchMainView(viewName) {
   document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active-view'));
   document.querySelectorAll('.dropdown-item').forEach(btn => btn.classList.remove('active'));
@@ -145,7 +142,7 @@ function switchMainView(viewName) {
   }
 }
 
-// DROPDOWN MENU CONTROLLER FOR FAST VIEW SWITCHER
+// Controle do menu suspenso no topo
 function toggleViewDropdown(event) {
   if (event) {
     event.stopPropagation();
@@ -193,7 +190,7 @@ function selectActionAndClose(action) {
   }
 }
 
-// Global click & Escape handlers for view dropdown
+// Fecha o menu suspenso ao clicar fora ou apertar Esc
 document.addEventListener('click', function(e) {
   const wrap = document.getElementById('viewDropdownWrap');
   if (wrap && wrap.classList.contains('open') && !wrap.contains(e.target)) {
@@ -207,12 +204,12 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
-// Smooth scroll directly to the catalog
+// Rola a página direto até a vitrine de produtos
 function scrollToProducts(event) {
   if (event) event.preventDefault();
   const catalogEl = document.getElementById('acervo-produtos');
   if (catalogEl) {
-    // If not in home view, switch to home first
+    // Volta para a home antes de rolar, caso esteja em outra tela
     if (!document.getElementById('view-home').classList.contains('active-view')) {
       switchMainView('home');
     }
@@ -220,7 +217,7 @@ function scrollToProducts(event) {
   }
 }
 
-// 4. CART DRAWER CONTROLS & RENDERING
+// Controle da gaveta lateral da sacola
 function toggleCartDrawer(isOpen) {
   const drawer = document.getElementById('cartDrawer');
   const backdrop = document.getElementById('cartBackdrop');
@@ -265,7 +262,7 @@ function addToCart(productId, event, customOptions) {
   renderCartDrawer();
   showToastNotice(`${product.name} adicionado à sacola de atelier!`);
 
-  // Animate the button clicked
+  // Feedback visual rápido no botão clicado
   const clickedBtn = document.getElementById(`btn-add-${productId}`);
   if (clickedBtn) {
     const originalText = clickedBtn.innerHTML;
@@ -292,21 +289,21 @@ function removeFromCart(index) {
 function updateCartBadges() {
   const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
-  // Header badge
+  // Contador no cabeçalho
   const headerBadge = document.getElementById('headerCartBadge');
   if (headerBadge) {
     headerBadge.innerText = totalCount;
     headerBadge.style.display = totalCount > 0 ? 'flex' : 'none';
   }
 
-  // Dropdown menu badge
+  // Contador no menu suspenso
   const dropBadge = document.getElementById('dropdownCartBadge');
   if (dropBadge) {
     dropBadge.innerText = totalCount;
     dropBadge.style.display = totalCount > 0 ? 'inline-flex' : 'none';
   }
 
-  // Drawer count title badge
+  // Contador dentro da própria gaveta
   const drawerCountBadge = document.getElementById('drawerCountBadge');
   if (drawerCountBadge) {
     drawerCountBadge.innerText = `${totalCount} ${totalCount === 1 ? 'PEÇA' : 'PEÇAS'}`;
@@ -327,7 +324,7 @@ function renderCartDrawer() {
   const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
   if (cart.length === 0) {
-    // EMPTY STATE
+    // Sacola vazia
     container.innerHTML = `
       <div class="drawer-empty-state">
         <div class="drawer-empty-icon">
@@ -355,7 +352,7 @@ function renderCartDrawer() {
       checkoutBtn.style.cursor = 'not-allowed';
     }
   } else {
-    // ITEMS IN CART
+    // Lista de peças adicionadas na sacola
     let html = '';
     cart.forEach((item, index) => {
       let iconSvg = '';
@@ -432,7 +429,7 @@ function goToPaymentPage() {
   switchMainView('checkout');
 }
 
-// 5. CHECKOUT RECAP SYNCHRONIZATION
+// Sincroniza o resumo do checkout com o que está na sacola
 function renderCheckoutRecap() {
   const container = document.getElementById('checkoutItemsCard');
   const countBreadcrumb = document.getElementById('checkoutCountBreadcrumb');
@@ -527,7 +524,7 @@ function renderCheckoutRecap() {
   populateInstallmentOptions();
 }
 
-// 6. PRODUCTS CATALOG RENDERING & FILTERING
+// Montagem dos cards e filtros do catálogo
 function renderProductCardHtml(item) {
   let thumbSvg = '';
   if (item.iconType === 'shirt') {
@@ -632,7 +629,7 @@ function filterProducts(category) {
   renderProductsCatalog(category);
 }
 
-// 7. TOAST NOTIFICATIONS
+// Avisos flutuantes (toast)
 let toastTimer = null;
 function showToastNotice(message) {
   const toast = document.getElementById('toastNotice');
@@ -648,7 +645,7 @@ function showToastNotice(message) {
   }, 3500);
 }
 
-// 8. AUTH MODAL & REAL EMAIL ACCOUNT MANAGEMENT
+// Autenticação com e-mail real (usa a API quando está no servidor, ou localStorage abrindo direto)
 const AUTH_ACCOUNTS_KEY = 'sartoria-accounts';
 const AUTH_LAST_EMAIL_KEY = 'sartoria-last-email';
 const HAS_BACKEND = typeof window !== 'undefined' && window.location && /^https?:$/i.test(window.location.protocol);
@@ -720,7 +717,7 @@ async function hashPassword(password) {
     const digest = await crypto.subtle.digest('SHA-256', data);
     return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
   }
-  // Fallback for insecure file:// contexts without SubtleCrypto
+  // Alternativa simples quando o arquivo é aberto direto via file:// sem SubtleCrypto
   let h1 = 0x811c9dc5;
   for (let i = 0; i < raw.length; i++) {
     h1 ^= raw.charCodeAt(i);
@@ -783,7 +780,7 @@ function saveOrdersForCurrentMember() {
   try {
     localStorage.setItem(key, JSON.stringify(memberOrdersList));
   } catch (e) {
-    // Ignore storage quota errors
+    // Se o navegador bloquear escrita no localStorage, segue sem travar
   }
 }
 
@@ -903,11 +900,9 @@ function quickBiometricAuth() {
   }, 350);
 }
 
-// ========================================================
-// GOOGLE IDENTITY SERVICES CONFIGURATION
-// ========================================================
-// Para conectar com o Google real: crie seu Client ID no https://console.cloud.google.com
-// e substitua a chave abaixo pelo seu ID (ex: 123456789-abc.apps.googleusercontent.com)
+// Configuração do login oficial com Google (Identity Services)
+// Para ativar de verdade, crie seu Client ID em https://console.cloud.google.com
+// e troque a chave abaixo pela sua (ex: 123456789-abc.apps.googleusercontent.com)
 const GOOGLE_CLIENT_ID = 'SEU_CLIENT_ID_DO_GOOGLE_AQUI.apps.googleusercontent.com';
 
 function initGoogleAuth() {
@@ -1094,7 +1089,7 @@ async function logoutUser() {
     try {
       await apiFetch('/api/auth/logout', { method: 'POST' });
     } catch (e) {
-      // Proceed with local UI reset
+      // Mesmo se falhar no servidor, limpa o estado local da tela
     }
     activeServerSession = null;
   }
@@ -1109,7 +1104,7 @@ async function logoutUser() {
   showToastNotice('Sessão encerrada com sucesso.');
 }
 
-// 8.1 MEMBER PROFILE & ORDERS FLYOUT DRAWER CONTROLLER
+// Gaveta de perfil e histórico de pedidos do membro
 let currentProfileFilter = 'all';
 
 const INITIAL_MEMBER_ORDERS = [];
@@ -1321,7 +1316,7 @@ function updateLoggedUserState() {
   const session = getCurrentMemberSession();
   const user = session ? session.name : '';
 
-  // 1. Top bar buttons (Sign In, Sign Up, Sair da Conta, Meu Lounge)
+  // 1. Botões da barra superior (Entrar, Cadastrar, Sair e Meu Perfil)
   const btnSignIn = document.getElementById('topBtnSignIn');
   const btnSignUp = document.getElementById('topBtnSignUp');
   const btnLogout = document.getElementById('topBtnLogout');
@@ -1339,7 +1334,7 @@ function updateLoggedUserState() {
     if (btnProfile) btnProfile.style.display = 'none';
   }
 
-  // 2. Header lounge button & header logout button
+  // 2. Botões de lounge e sair no cabeçalho
   const loungeBtns = document.querySelectorAll('.btn-lounge-vip');
   const headerLogoutBtn = document.getElementById('headerLogoutBtn');
 
@@ -1366,7 +1361,7 @@ function updateLoggedUserState() {
     }
   });
 
-  // 3. Checkout & Cart Drawer member breadcrumbs
+  // 3. Nome do perfil no checkout e na sacola
   const checkoutProfileEl = document.getElementById('checkoutMemberProfile');
   if (checkoutProfileEl) {
     checkoutProfileEl.innerHTML = session
@@ -1380,7 +1375,7 @@ function updateLoggedUserState() {
       : 'Perfil Ativo: <strong style="color: var(--ink-primary);">Visitante</strong> (entre para sincronizar medidas)';
   }
 
-  // 4. Club section CTA banner
+  // 4. Área de chamada do clube na página inicial
   const clubBannerCta = document.querySelector('.club-banner-cta');
   if (clubBannerCta) {
     if (user) {
@@ -1490,7 +1485,7 @@ async function handleAuthSubmit(event, mode) {
     return;
   }
 
-  // SIGN IN WITH REGISTERED EMAIL & PASSWORD
+  // Fluxo de login com e-mail e senha cadastrados
   const email = normalizeEmail(document.getElementById('authEmailInput')?.value);
   const password = document.getElementById('authPasswordInput')?.value || '';
   const remember = document.getElementById('chkSaveLogin')?.checked !== false;
@@ -1545,7 +1540,7 @@ async function handleAuthSubmit(event, mode) {
   closeAuthModal();
 }
 
-// 9. PAYMENT METHOD SELECTION & CREDIT CARD / CONCIERGE LOGIC
+// Seleção da forma de pagamento, cartão e faturamento Concierge
 function selectPaymentMethod(method) {
   document.querySelectorAll('.payment-option-tab').forEach(el => el.classList.remove('selected'));
   const boxPix = document.getElementById('box-pix-content');
@@ -1574,7 +1569,7 @@ function selectPaymentMethod(method) {
   }
 }
 
-// CREDIT CARD FORMATTING & REAL-TIME PREVIEW
+// Formatação do número do cartão e atualização da prévia visual
 function handleCardNumberInput(input) {
   let val = input.value.replace(/\D/g, '').substring(0, 16);
   let formatted = val.replace(/(\d{4})(?=\d)/g, '$1 ');
@@ -1591,7 +1586,7 @@ function handleCardNumberInput(input) {
     return;
   }
 
-  // Format with masked bullet points
+  // Mascara os dígitos do meio deixando só início e final visíveis
   let masked = '';
   for (let i = 0; i < 16; i++) {
     if (i > 0 && i % 4 === 0) masked += ' ';
@@ -1607,7 +1602,7 @@ function handleCardNumberInput(input) {
   }
   if (displayEl) displayEl.innerText = masked;
 
-  // Brand detection
+  // Detecta a bandeira pelos primeiros dígitos
   if (val.startsWith('4')) {
     if (badgeEl) badgeEl.innerText = 'VISA PRIVÉ BLACK';
     if (iconEl) iconEl.innerText = 'Visa';
@@ -1655,7 +1650,7 @@ function handleCardDocInput(input) {
   input.value = val;
 }
 
-// AUTO-FILL HYPOTHETICAL CARD FOR TESTING
+// Preenche um cartão fictício apenas para facilitar testes na tela
 function autoFillHypotheticalCard() {
   const numberInput = document.getElementById('cardNumberInput');
   const holderInput = document.getElementById('cardHolderInput');
@@ -1669,7 +1664,7 @@ function autoFillHypotheticalCard() {
   if (cvvInput) cvvInput.value = '888';
   if (docInput) docInput.value = '123.456.789-00';
 
-  // Update card virtual preview
+  // Atualiza o cartão visual na tela
   const displayNum = document.getElementById('cardDisplayNumber');
   const displayName = document.getElementById('cardDisplayName');
   const displayExp = document.getElementById('cardDisplayExp');
@@ -1682,12 +1677,12 @@ function autoFillHypotheticalCard() {
   if (badgeEl) badgeEl.innerText = 'VISA PRIVÉ BLACK';
   if (iconEl) iconEl.innerText = 'Visa';
 
-  // Automatically confirm card and reveal installment options
+  // Já confirma o cartão e abre as opções de parcelamento
   confirmCardAndShowInstallments(true);
   showToastNotice('Cartão hipotético preenchido! Escolha as parcelas e condições abaixo.');
 }
 
-// CONFIRM CARD & SHOW INSTALLMENTS
+// Valida os dados básicos do cartão e libera a escolha de parcelas
 function confirmCardAndShowInstallments(isAuto = false) {
   const numberInput = document.getElementById('cardNumberInput');
   const holderInput = document.getElementById('cardHolderInput');
@@ -1709,7 +1704,7 @@ function confirmCardAndShowInstallments(isAuto = false) {
   if (confirmedSummary) confirmedSummary.innerText = `Cartão Final ${last4} Adicionado`;
   if (confirmedHolder) confirmedHolder.innerText = `${holderVal || 'Titular do Cartão'} • Venc. ${expVal || '--/--'}`;
 
-  // Hide initial add button and reveal installments section smoothly
+  // Esconde o botão de confirmar cartão e mostra o seletor de parcelas
   const btnAdd = document.getElementById('btnAddCard');
   if (btnAdd) btnAdd.style.display = 'none';
 
@@ -1750,7 +1745,7 @@ function editCardDetails() {
   if (numberInput) numberInput.focus();
 }
 
-// INSTALLMENTS CALCULATION & DROPDOWN POPULATION
+// Planos de parcelamento e preenchimento do select
 const INSTALLMENT_PLANS = [
   { count: 1, rate: 0, label: 'Sem Juros (Cortesía Privé)' },
   { count: 2, rate: 0, label: 'Sem Juros (Cortesía Privé)' },
@@ -1970,7 +1965,7 @@ function copyPixCode() {
   });
 }
 
-// 10. REAL-TIME COUNTDOWN TIMER
+// Cronômetro regressivo da validade do código PIX
 let countdownMinutes = 14;
 let countdownSeconds = 52;
 setInterval(() => {
@@ -1987,36 +1982,36 @@ setInterval(() => {
   }
 }, 1000);
 
-// 11. INITIALIZATION ON DOM READY
+// Inicialização quando a página termina de carregar
 document.addEventListener('DOMContentLoaded', () => {
-  // Initialize theme from browser preferences or saved choice
+  // Aplica o tema salvo ou segue o sistema
   initTheme();
-  // Initialize hero sartorial carousel with top progress bars
+  // Inicia o carrossel do topo com as barras de progresso
   initHeroCarousel();
-  // Render products catalog on home page
+  // Monta os cards de produtos na tela inicial
   renderProductsCatalog('todos');
-  // Initially render the empty cart drawer
+  // Prepara a sacola e os contadores
   renderCartDrawer();
   updateCartBadges();
-  // Initialize authenticated user state and saved member orders if logged in
+  // Carrega sessão e pedidos salvos (e sincroniza com o backend se estiver rodando)
   loadOrdersForCurrentMember();
   updateLoggedUserState();
   if (HAS_BACKEND) {
     syncSessionFromServer();
     syncReviewsFromServer();
   }
-  // Initialize dynamic headline word rotator ("SHIRT" -> "PANTS" -> "BLAZER" -> "FIT")
+  // Inicia a troca animada da palavra no título ("SHIRT" -> "PANTS" -> "BLAZER" -> "FIT")
   initHeroWordRotator();
-  // Initialize Google Identity Services if available
+  // Prepara o login Google se a biblioteca tiver carregado
   initGoogleAuth();
 });
 
-// 12. THEME CONTROLLER (AUTOMATIC BROWSER DETECTION + MANUAL TOGGLE)
+// Controle de tema claro, escuro e automático
 function initTheme() {
   const savedTheme = localStorage.getItem('sartoria-theme') || 'auto';
   applyTheme(savedTheme);
 
-  // Listen to OS / browser preference changes in real-time
+  // Acompanha em tempo real se o usuário mudar o tema do navegador/sistema
   try {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     mediaQuery.addEventListener('change', () => {
@@ -2025,7 +2020,7 @@ function initTheme() {
       }
     });
   } catch (e) {
-    // Legacy fallback
+    // Navegadores mais antigos podem não suportar addEventListener em matchMedia
   }
 }
 
@@ -2052,7 +2047,7 @@ function applyTheme(theme) {
     if (icon) icon.innerHTML = THEME_ICONS.sun;
     if (headerIcon) headerIcon.innerHTML = THEME_ICONS.sun;
   } else {
-    // Auto: follows browser prefers-color-scheme
+    // Modo automático: segue a preferência do sistema
     root.removeAttribute('data-theme');
     const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (label) label.innerText = isDark ? 'Tema: Auto Escuro' : 'Tema: Auto Claro';
@@ -2077,10 +2072,10 @@ function toggleTheme() {
   showToastNotice(`Tema alterado: ${next === 'dark' ? 'Modo Escuro Ativado' : next === 'light' ? 'Modo Claro Ativado' : 'Modo Automático Ativado'}`);
 }
 
-// 13. HERO SARTORIAL CAROUSEL CONTROLLER
+// Controle do carrossel principal
 let currentHeroSlide = 0;
 const totalHeroSlides = 4;
-const HERO_SLIDE_DURATION = 4800; // 4.8 seconds per slide
+const HERO_SLIDE_DURATION = 4800; // tempo de cada slide em ms
 let heroSlideProgress = 0;
 let isHeroCarouselPaused = false;
 let heroCarouselInterval = null;
@@ -2089,8 +2084,7 @@ function initHeroCarousel() {
   const frame = document.getElementById('heroCarouselFrame');
   if (!frame) return;
 
-  // Pause timer on hover ONLY if device has a fine pointer (desktop mouse).
-  // This prevents simulated mouseenter on mobile touchscreens from freezing the progress bar.
+  // Só pausa no hover em dispositivos com mouse de verdade; no celular, um toque dispara mouseenter e travaria a barra
   const hasFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   if (hasFinePointer) {
     frame.addEventListener('mouseenter', () => {
@@ -2101,7 +2095,7 @@ function initHeroCarousel() {
     });
   }
 
-  // Touch swipe support for mobile
+  // Suporte a deslizar o dedo (swipe) no celular
   let touchStartX = 0;
   let touchEndX = 0;
   frame.addEventListener('touchstart', (e) => {
@@ -2120,7 +2114,7 @@ function initHeroCarousel() {
     isHeroCarouselPaused = false;
   }, { passive: true });
 
-  // Start progress and show first slide
+  // Mostra o primeiro slide e inicia o avanço automático
   setHeroSlide(0);
   startHeroCarouselTimer();
 }
@@ -2154,7 +2148,7 @@ function setHeroSlide(index) {
   slides.forEach((slide, i) => {
     if (i === index) {
       slide.classList.add('active');
-      // Update footer specs
+      // Atualiza o texto técnico no rodapé do carrossel
       const specLeft = document.getElementById('heroCarouselSpecLeft');
       const specRight = document.getElementById('heroCarouselSpecRight');
       if (specLeft && slide.dataset.specLeft) specLeft.innerHTML = slide.dataset.specLeft;
@@ -2164,7 +2158,7 @@ function setHeroSlide(index) {
     }
   });
 
-  // Update progress bars
+  // Atualiza as barrinhas de progresso lá em cima
   for (let i = 0; i < totalHeroSlides; i++) {
     const bar = document.getElementById(`carouselProgress${i}`);
     if (bar) {
@@ -2189,7 +2183,7 @@ function prevHeroSlide(event) {
   setHeroSlide((currentHeroSlide - 1 + totalHeroSlides) % totalHeroSlides);
 }
 
-// 14. HERO DYNAMIC HEADLINE WORD ROTATOR ("SHIRT" -> "PANTS" -> "BLAZER" -> "FIT")
+// Animação da palavra que alterna no título principal
 const HERO_ROTATING_WORDS = ['SHIRT', 'PANTS', 'BLAZER', 'FIT'];
 let heroWordCurrentIndex = 0;
 let heroWordInterval = null;
@@ -2199,13 +2193,13 @@ function initHeroWordRotator() {
   const wrapEl = document.getElementById('heroRotatorWrap');
   if (!wordEl || !wrapEl) return;
 
-  // The first word when entering the site is always SHIRT
+  // Sempre começa com "SHIRT" ao abrir o site
   heroWordCurrentIndex = 0;
   wordEl.innerText = HERO_ROTATING_WORDS[0];
 
   if (heroWordInterval) clearInterval(heroWordInterval);
 
-  // Rotate smoothly every 2.4s
+  // Troca suavemente a cada 2,4 segundos
   heroWordInterval = setInterval(() => {
     if (document.hidden) return;
     advanceHeroRotatingWord();
@@ -2220,30 +2214,28 @@ function advanceHeroRotatingWord() {
   heroWordCurrentIndex = (heroWordCurrentIndex + 1) % HERO_ROTATING_WORDS.length;
   const nextWord = HERO_ROTATING_WORDS[heroWordCurrentIndex];
 
-  // 1. Slide current word up and fade out
+  // Sobe e some com a palavra atual
   wordEl.classList.remove('slide-in-active', 'slide-down-prepare');
   wordEl.classList.add('slide-up-out');
 
   setTimeout(() => {
-    // 2. Change text while invisible
+    // Troca o texto enquanto está invisível
     wordEl.innerText = nextWord;
 
-    // Position below the viewing boundary without transition
+    // Posiciona abaixo sem transição para preparar a entrada
     wordEl.classList.remove('slide-up-out');
     wordEl.classList.add('slide-down-prepare');
 
-    // Force reflow
+    // Força o navegador a aplicar a posição antes da animação de subida
     void wordEl.offsetWidth;
 
-    // 3. Slide in into place
+    // Entra deslizando de baixo para o centro
     wordEl.classList.remove('slide-down-prepare');
     wordEl.classList.add('slide-in-active');
   }, 320);
 }
 
-// ========================================================
-// 15. PRODUCT DETAIL VIEW (BESPOKE PDP CONTROLLER)
-// ========================================================
+// Página de detalhes do produto (galeria, medidas, ficha técnica e avaliações)
 const CATEGORY_LABELS = {
   camisas: 'Camisas Sociais',
   calcas: 'Calças de Alfaiataria',
@@ -2935,7 +2927,7 @@ async function submitPdpReview(event) {
     all[pdpState.productId].unshift(newReview);
     localStorage.setItem('sartoria-product-reviews', JSON.stringify(all));
   } catch (e) {
-    // Fallback if storage unavailable
+    // Segue sem travar se o navegador bloquear o localStorage
   }
 
   pdpState.reviewFormOpen = false;
@@ -3056,7 +3048,7 @@ function renderProductDetail() {
     </div>
   `;
 
-  // TAB CONTENT BUILDERS
+  // Montagem do conteúdo da aba selecionada
   let tabContentHtml = '';
   if (pdpState.activeTab === 'measurements') {
     const tableHeaders = full.measurements.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('');

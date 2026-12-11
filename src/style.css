@@ -1,35 +1,33 @@
-/* ======================================================== */
-    /* VINTAGE LUXURY PALETTE (DYNAMIC LIGHT & DARK)            */
-    /* ======================================================== */
+/* Paleta clássica da Sartoria Aguiar (adapta claro e escuro) */
     :root {
-      /* LIGHT THEME (DEFAULT / PREFERS-COLOR-SCHEME: LIGHT) */
-      --bg-canvas: #FAF7F2;          /* Warm linen / Fine Italian paper */
-      --bg-surface: #FFFFFF;         /* Crisp tailored white */
-      --bg-card: #F6F2EB;            /* Elevated card warm tone */
-      --bg-subtle: #F0EAE1;          /* Inset subtle area */
-      --bg-drawer: #FFFFFF;          /* Cart drawer background */
-      --bg-thumb: #F8F5F0;           /* Product image background */
-      --bg-modal: #FFFFFF;           /* Modal surface */
+      /* Tema claro padrão (papel linho italiano) */
+      --bg-canvas: #FAF7F2;          /* Fundo principal em linho quente */
+      --bg-surface: #FFFFFF;         /* Superfície branca limpa */
+      --bg-card: #F6F2EB;            /* Tom quente para cards e blocos */
+      --bg-subtle: #F0EAE1;          /* Áreas internas discretas */
+      --bg-drawer: #FFFFFF;          /* Fundo das gavetas laterais */
+      --bg-thumb: #F8F5F0;           /* Fundo das miniaturas de produto */
+      --bg-modal: #FFFFFF;           /* Fundo dos modais */
 
-      --ink-primary: #181614;        /* Deep bespoke charcoal ink */
-      --ink-secondary: #4A4540;      /* Vintage text slate */
-      --ink-muted: #7A7268;          /* Muted metadata */
-      --ink-faint: #ABA398;          /* Watermarks and inactive borders */
+      --ink-primary: #181614;        /* Texto principal carvão escuro */
+      --ink-secondary: #4A4540;      /* Texto secundário */
+      --ink-muted: #7A7268;          /* Textos de apoio e legendas */
+      --ink-faint: #ABA398;          /* Bordas inativas e detalhes suaves */
 
-      --btn-solid-bg: #181614;       /* Solid button background */
-      --btn-solid-text: #FAF7F2;     /* Solid button text */
-      --btn-solid-hover: #A47B36;    /* Solid button hover */
-      --btn-disabled-bg: #78726A;    /* Disabled button background */
-      --btn-disabled-text: #FFFFFF;  /* Disabled button text */
-      --btn-disabled-border: #6B665E; /* Disabled button border */
+      --btn-solid-bg: #181614;       /* Fundo dos botões principais */
+      --btn-solid-text: #FAF7F2;     /* Texto dos botões principais */
+      --btn-solid-hover: #A47B36;    /* Cor de destaque no hover */
+      --btn-disabled-bg: #78726A;    /* Botão desabilitado */
+      --btn-disabled-text: #FFFFFF;  /* Texto do botão desabilitado */
+      --btn-disabled-border: #6B665E; /* Borda do botão desabilitado */
 
-      --border-tailor: #E2DBD0;      /* Hairline tailor stitch border */
-      --border-card: #DDD5C7;        /* Card separation stroke */
-      --border-focus: #A47B36;       /* Active antique gold border */
+      --border-tailor: #E2DBD0;      /* Linha fina de costura */
+      --border-card: #DDD5C7;        /* Borda de separação dos cards */
+      --border-focus: #A47B36;       /* Borda dourada quando focado */
 
-      --gold-antique: #A47B36;       /* Antique warm gold / brass tailoring hardware */
-      --gold-rich: #BD9148;          /* Bright warm brass */
-      --gold-faint: rgba(164, 123, 54, 0.12); /* Subtle gold halo / badge tint */
+      --gold-antique: #A47B36;       /* Ouro envelhecido / latão */
+      --gold-rich: #BD9148;          /* Latão mais claro para brilho */
+      --gold-faint: rgba(164, 123, 54, 0.12); /* Fundo dourado bem leve */
 
       --grad-canvas: radial-gradient(ellipse 85% 50% at 82% 0%, rgba(189, 145, 72, 0.10) 0%, transparent 62%), radial-gradient(ellipse 65% 45% at 12% 38%, rgba(164, 123, 54, 0.06) 0%, transparent 58%);
       --grad-surface: linear-gradient(155deg, var(--bg-surface) 0%, var(--bg-card) 100%);
@@ -48,35 +46,35 @@
       --transition-smooth: all 0.28s cubic-bezier(0.2, 0, 0, 1);
     }
 
-    /* AUTOMATIC DARK MODE (BROWSER PREFERS DARK) */
+    /* Tema escuro automático quando o sistema/navegador preferir dark */
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg-canvas: #0E0D0C;          /* Deep midnight bespoke black */
-        --bg-surface: #171513;         /* Elevated tailored surface */
-        --bg-card: #1F1D1A;            /* Card dark tone */
-        --bg-subtle: #272420;          /* Inset subtle area */
-        --bg-drawer: #171513;          /* Cart drawer background */
-        --bg-thumb: #23201D;           /* Product image background */
-        --bg-modal: #171513;           /* Modal background */
+        --bg-canvas: #0E0D0C;          /* Fundo principal preto carvão */
+        --bg-surface: #171513;         /* Superfícies elevadas */
+        --bg-card: #1F1D1A;            /* Tom escuro para cards */
+        --bg-subtle: #272420;          /* Áreas internas sutis */
+        --bg-drawer: #171513;          /* Fundo das gavetas laterais */
+        --bg-thumb: #23201D;           /* Fundo das miniaturas */
+        --bg-modal: #171513;           /* Fundo dos modais */
 
-        --ink-primary: #FAF7F2;        /* Crisp linen white text */
-        --ink-secondary: #DDD5C7;      /* Soft parchment text */
-        --ink-muted: #A39B8F;          /* Muted metadata */
-        --ink-faint: #5C554B;          /* Inactive borders and watermarks */
+        --ink-primary: #FAF7F2;        /* Texto claro em linho */
+        --ink-secondary: #DDD5C7;      /* Texto secundário suave */
+        --ink-muted: #A39B8F;          /* Legendas e metadados */
+        --ink-faint: #5C554B;          /* Bordas discretas */
 
-        --btn-solid-bg: #FAF7F2;       /* White button on dark canvas */
-        --btn-solid-text: #181614;     /* Black text on white button */
-        --btn-solid-hover: #C69E52;    /* Radiant antique gold hover */
-        --btn-disabled-bg: #2A2622;    /* Dark tailored tone for disabled button */
-        --btn-disabled-text: #FAF7F2;  /* Clear, crisp linen white text */
-        --btn-disabled-border: #443E36; /* Subtle stitch border */
+        --btn-solid-bg: #FAF7F2;       /* Botão claro no tema escuro */
+        --btn-solid-text: #181614;     /* Texto escuro no botão claro */
+        --btn-solid-hover: #C69E52;    /* Dourado mais vivo no hover */
+        --btn-disabled-bg: #2A2622;    /* Botão desabilitado no escuro */
+        --btn-disabled-text: #FAF7F2;  /* Texto legível no botão desabilitado */
+        --btn-disabled-border: #443E36; /* Borda discreta */
 
-        --border-tailor: #2E2A25;      /* Subtle dark stitch border */
-        --border-card: #3D3730;        /* Card separation stroke */
+        --border-tailor: #2E2A25;      /* Linha de costura no tema escuro */
+        --border-card: #3D3730;        /* Borda de separação dos cards */
         --border-focus: #C69E52;
 
-        --gold-antique: #C69E52;       /* Radiant antique gold */
-        --gold-rich: #DEB469;          /* Bright warm brass */
+        --gold-antique: #C69E52;       /* Ouro envelhecido iluminado */
+        --gold-rich: #DEB469;          /* Latão claro */
         --gold-faint: rgba(198, 158, 82, 0.16);
 
         --art-halo: radial-gradient(circle, #25221E 0%, #171513 75%);
@@ -85,7 +83,7 @@
       }
     }
 
-    /* EXPLICIT DARK THEME OVERRIDE */
+    /* Força tema escuro quando selecionado manualmente */
     [data-theme="dark"] {
       --bg-canvas: #0E0D0C;
       --bg-surface: #171513;
@@ -120,7 +118,7 @@
       --shadow-float: 0 14px 35px rgba(0, 0, 0, 0.5);
     }
 
-    /* EXPLICIT LIGHT THEME OVERRIDE */
+    /* Força tema claro quando selecionado manualmente */
     [data-theme="light"] {
       --bg-canvas: #FAF7F2;
       --bg-surface: #FFFFFF;
@@ -155,7 +153,7 @@
       --shadow-float: 0 14px 35px rgba(24, 22, 20, 0.08);
     }
 
-    /* DYNAMIC SVG THEME INVERSION (BLACK INVERTS TO WHITE, WHITE INVERTS TO DARK) */
+    /* Inverte os traços e preenchimentos dos ícones SVG no modo escuro */
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) svg:not(.keep-light) polygon[fill="#181614"],
       :root:not([data-theme="light"]) svg:not(.keep-light) path[fill="#181614"],
@@ -202,7 +200,7 @@
       stroke: #FAF7F2;
     }
 
-    /* Preserve optical scannability for PIX QR code across both Light and Dark themes */
+    /* Mantém o fundo branco no QR Code do PIX para continuar legível no modo escuro */
     .qr-card-container {
       background: #FFFFFF !important;
       border: 1px solid var(--border-tailor) !important;
@@ -253,15 +251,13 @@
       overflow-x: hidden;
     }
 
-    /* Subtitle vintage serif touch */
+    /* Toque editorial em serifa clássica */
     .vintage-serif {
       font-family: var(--font-serif-vintage);
       letter-spacing: 0.5px;
     }
 
-    /* ======================================================== */
-    /* QUICK VIEW SWITCHER BAR (CONSOLIDATED DROPDOWN)          */
-    /* ======================================================== */
+    /* Barra superior com o seletor rápido de telas */
     .view-switcher-bar {
       position: sticky;
       top: 0;
@@ -331,7 +327,7 @@
       transform: rotate(180deg);
     }
 
-    /* THE POPOVER DROPDOWN MENU */
+    /* Menu suspenso do seletor de telas */
     .view-dropdown-menu {
       position: absolute;
       top: calc(100% + 8px);
@@ -470,9 +466,7 @@
       transform: scale(1.05);
     }
 
-    /* ======================================================== */
-    /* 1. TOP NAVIGATION BAR                                    */
-    /* ======================================================== */
+    /* Cabeçalho e navegação principal */
     header.site-header {
       background: var(--bg-canvas);
       backdrop-filter: blur(12px);
@@ -590,7 +584,7 @@
       gap: 14px;
     }
 
-    /* Cart Trigger Button */
+    /* Botão da sacola no cabeçalho */
     .btn-cart-trigger {
       display: inline-flex;
       align-items: center;
@@ -624,7 +618,7 @@
       justify-content: center;
     }
 
-    /* Lounge VIP Button */
+    /* Botão do Lounge VIP no cabeçalho */
     .btn-lounge-vip {
       display: inline-flex;
       align-items: center;
@@ -661,7 +655,7 @@
       color: var(--btn-solid-text);
     }
 
-    /* Header Logout Button */
+    /* Botão discreto de sair no cabeçalho */
     .btn-logout-header {
       display: inline-flex;
       align-items: center;
@@ -698,9 +692,7 @@
       color: var(--ink-primary);
     }
 
-    /* ======================================================== */
-    /* 2. HERO SECTION                                          */
-    /* ======================================================== */
+    /* Seção principal (Hero) */
     section.hero-section {
       max-width: 1360px;
       margin: 0 auto;
@@ -752,7 +744,7 @@
       gap: 0.22em;
     }
 
-    /* Hero Dynamic Word Rotator (SHIRT -> PANTS -> BLAZER -> FIT) */
+    /* Palavra rotativa animada no título principal */
     .hero-rotator-wrap {
       display: inline-block;
       position: relative;
@@ -869,7 +861,7 @@
       font-weight: 800;
     }
 
-    /* Right Suit Architectural Card & Hero Carousel */
+    /* Quadro direito com o carrossel do atelier */
     .hero-art-frame {
       background: var(--grad-featured);
       border: 1px solid var(--border-tailor);
@@ -893,7 +885,7 @@
       z-index: 15;
     }
 
-    /* TOP PROGRESS BAR (STORIES-STYLE SEGMENTS) */
+    /* Barras de progresso no topo do carrossel */
     .carousel-top-bar {
       display: flex;
       gap: 8px;
@@ -925,7 +917,7 @@
       transition: width 0.08s linear;
     }
 
-    /* CAROUSEL VIEWPORT & SLIDES */
+    /* Área de exibição e slides do carrossel */
     .hero-carousel-viewport {
       position: relative;
       width: 100%;
@@ -1010,7 +1002,7 @@
       text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
     }
 
-    /* NAVIGATION ARROWS */
+    /* Setas de navegação do carrossel */
     .carousel-nav-btn {
       position: absolute;
       top: 50%;
@@ -1047,7 +1039,7 @@
     .carousel-nav-btn.prev { left: 12px; }
     .carousel-nav-btn.next { right: 12px; }
 
-    /* FOOTER */
+    /* Rodapé técnico do quadro do carrossel */
     .art-frame-footer {
       display: flex;
       justify-content: space-between;
@@ -1068,9 +1060,7 @@
       font-weight: 600;
     }
 
-    /* ======================================================== */
-    /* 3. HERITAGE METRICS BAR                                  */
-    /* ======================================================== */
+    /* Faixa de métricas e números do atelier */
     .heritage-bar-wrap {
       max-width: 1280px;
       margin: 20px auto 60px;
@@ -1119,9 +1109,7 @@
       color: var(--ink-muted);
     }
 
-    /* ======================================================== */
-    /* 4. O ACERVO SARTORIAL (CATEGORIES & BESPOKE ICONS)       */
-    /* ======================================================== */
+    /* Pilares da alfaiataria (camisas, calças e ternos) */
     section.acervo-section {
       max-width: 1280px;
       margin: 40px auto 80px;
@@ -1201,7 +1189,7 @@
       text-transform: uppercase;
     }
 
-    /* Category Pillar Circular Photo Stage */
+    /* Moldura circular das fotos de categoria */
     .icon-stage-vintage {
       width: 114px;
       height: 114px;
@@ -1286,9 +1274,7 @@
       color: var(--gold-antique);
     }
 
-    /* ======================================================== */
-    /* 5. CLUBE AGUIAR PRIVÉ BANNER                             */
-    /* ======================================================== */
+    /* Banner do Clube Aguiar Privé */
     .club-banner-wrap {
       max-width: 1280px;
       margin: 40px auto 80px;
@@ -1362,9 +1348,7 @@
       text-decoration: underline;
     }
 
-    /* ======================================================== */
-    /* 6. SITE FOOTER                                           */
-    /* ======================================================== */
+    /* Rodapé do site */
     footer.site-footer {
       background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-canvas) 100%);
       border-top: 1px solid var(--border-tailor);
@@ -1394,9 +1378,7 @@
       margin-top: 4px;
     }
 
-    /* ======================================================== */
-    /* 7. CART DRAWER OVERLAY (SLIDE-OVER BAG)                  */
-    /* ======================================================== */
+    /* Gaveta lateral da sacola de compras */
     .cart-scrim-backdrop {
       position: fixed;
       inset: 0;
@@ -1666,9 +1648,7 @@
       opacity: 1 !important;
     }
 
-    /* ======================================================== */
-    /* 7.1 MEMBER PROFILE & ORDERS FLYOUT DRAWER (LOUNGE PRIVÉ) */
-    /* ======================================================== */
+    /* Gaveta lateral do perfil e pedidos do membro */
     .profile-scrim-backdrop {
       position: fixed;
       inset: 0;
@@ -1737,7 +1717,7 @@
       letter-spacing: 0.5px;
     }
 
-    /* Member Identity Card */
+    /* Cartão com os dados do membro */
     .member-identity-card {
       background: linear-gradient(135deg, rgba(164, 123, 54, 0.08) 0%, rgba(40, 37, 34, 0.03) 100%);
       border: 1px solid var(--border-card);
@@ -1817,7 +1797,7 @@
       color: var(--gold-antique);
     }
 
-    /* Navigation Filter Tabs */
+    /* Abas de filtro de pedidos */
     .profile-nav-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr 1.25fr;
@@ -1865,7 +1845,7 @@
       border-color: rgba(164, 123, 54, 0.35);
     }
 
-    /* Orders scroll list */
+    /* Área rolável da lista de pedidos */
     .profile-orders-scroll {
       flex: 1;
       overflow-y: auto;
@@ -1876,7 +1856,7 @@
       min-height: 0;
     }
 
-    /* Luxury Order Card */
+    /* Card de pedido individual */
     .order-luxury-card {
       background: var(--bg-surface);
       border: 1px solid var(--border-card);
@@ -1937,7 +1917,7 @@
       border: 1px solid rgba(46, 133, 64, 0.3);
     }
 
-    /* Product row inside card */
+    /* Linha do produto dentro do card de pedido */
     .order-product-row {
       display: flex;
       gap: 14px;
@@ -1980,7 +1960,7 @@
       color: var(--gold-antique);
     }
 
-    /* Stepper progress */
+    /* Barra de progresso do pedido (4 etapas) */
     .order-stepper-track {
       background: var(--bg-card);
       border-radius: 4px;
@@ -2097,7 +2077,7 @@
       color: var(--gold-antique);
     }
 
-    /* Empty state */
+    /* Aviso quando não há pedidos na aba selecionada */
     .profile-orders-empty {
       text-align: center;
       padding: 40px 20px;
@@ -2124,7 +2104,7 @@
       line-height: 1.5;
     }
 
-    /* Drawer Footer */
+    /* Rodapé da gaveta de perfil */
     .profile-drawer-footer {
       padding: 16px 28px 24px;
       border-top: 1px solid var(--border-tailor);
@@ -2193,9 +2173,7 @@
       background: rgba(229, 57, 53, 0.05);
     }
 
-    /* ======================================================== */
-    /* 8. PAYMENT CHECKOUT VIEW (PAGE / OVERLAY)                */
-    /* ======================================================== */
+    /* Tela de checkout e pagamento */
     .view-container {
       display: none;
     }
@@ -2509,7 +2487,7 @@
       box-shadow: 0 8px 25px rgba(164, 123, 54, 0.25);
     }
 
-    /* CREDIT CARD & CONCIERGE CHECKOUT BOXES */
+    /* Blocos de pagamento por cartão de crédito e Concierge */
     .card-checkout-box,
     .concierge-checkout-box {
       background: var(--bg-surface);
@@ -2525,7 +2503,7 @@
       align-items: flex-start;
     }
 
-    /* Virtual Luxury Card */
+    /* Prévia visual do cartão de crédito */
     .virtual-card-wrapper {
       display: flex;
       flex-direction: column;
@@ -2623,7 +2601,7 @@
       color: #DDD5C7;
     }
 
-    /* Auto-fill Button */
+    /* Botão para preencher um cartão de teste */
     .btn-autofill-card {
       width: 100%;
       background: rgba(164, 123, 54, 0.1);
@@ -2653,7 +2631,7 @@
       text-align: center;
     }
 
-    /* Card Form */
+    /* Formulário dos dados do cartão */
     .card-form-side {
       display: flex;
       flex-direction: column;
@@ -2752,7 +2730,7 @@
       box-shadow: 0 6px 20px rgba(164, 123, 54, 0.25);
     }
 
-    /* STEP 2: INSTALLMENTS */
+    /* Etapa 2: escolha de parcelas */
     .card-installments-section {
       display: flex;
       flex-direction: column;
@@ -2909,7 +2887,7 @@
       box-shadow: 0 8px 25px rgba(164, 123, 54, 0.25);
     }
 
-    /* CONCIERGE BOX */
+    /* Bloco de faturamento Concierge */
     .concierge-inner-frame {
       max-width: 600px;
       margin: 0 auto;
@@ -2982,9 +2960,7 @@
       color: #FFFFFF;
     }
 
-    /* ======================================================== */
-    /* 9. SIGN IN & SIGN UP MODAL                               */
-    /* ======================================================== */
+    /* Modal de login e cadastro */
     .auth-overlay-modal {
       position: fixed;
       inset: 0;
@@ -3322,11 +3298,9 @@
       margin-top: 2px;
     }
 
-    /* ======================================================== */
-    /* RESPONSIVE MEDIA QUERIES FOR MOBILE & TABLET             */
-    /* ======================================================== */
+    /* Ajustes responsivos para tablet e celular */
     @media (max-width: 1024px) {
-      /* Prevent view switcher toolbar from covering site-header on scroll */
+      /* Evita que a barra de atalhos cubra o cabeçalho ao rolar em telas médias */
       .view-switcher-bar {
         position: static;
         padding: 8px 14px;
@@ -3347,7 +3321,7 @@
         max-width: 90vw;
       }
 
-      /* Site header is cleanly sticky at the very top of mobile viewport */
+      /* Mantém o cabeçalho fixo no topo ao rolar no tablet/celular */
       header.site-header {
         position: sticky;
         top: 0;
@@ -3390,7 +3364,7 @@
       }
       .club-banner-left { flex-direction: column; }
 
-      /* Checkout area tablet responsive */
+      /* Ajustes do checkout em tablets */
       .checkout-page-wrap {
         padding: 0 24px;
         margin: 30px auto 60px;
@@ -3425,13 +3399,13 @@
     }
 
     @media (max-width: 600px) {
-      /* Prevent mobile/Android horizontal page overflow */
+      /* Evita rolagem horizontal indesejada no celular */
       html, body {
         overflow-x: hidden;
         max-width: 100vw;
       }
 
-      /* Mobile header: compact, elegant and never overflows */
+      /* Cabeçalho compacto no celular */
       header.site-header {
         padding: 10px 14px;
       }
@@ -3460,12 +3434,12 @@
         font-size: 10px;
         gap: 6px;
       }
-      /* Hide full text lounge button in tight phone header to avoid overflow */
+      /* Esconde o botão largo do Lounge no celular para não apertar o topo */
       .btn-lounge-vip {
         display: none;
       }
 
-      /* 1. Mobile hero layout */
+      /* Hero no celular */
       section.hero-section {
         padding: 20px 14px;
         gap: 22px;
@@ -3487,7 +3461,7 @@
         text-align: center;
       }
 
-      /* Hero Art Frame & Carousel: spans 100% of mobile width symmetrically */
+      /* Quadro e carrossel ocupam toda a largura no celular */
       .hero-art-frame {
         width: 100%;
         box-sizing: border-box;
@@ -3498,7 +3472,7 @@
         inset: 6px;
       }
 
-      /* Top Progress Bar: spans exactly 100% of card width with high contrast tracks */
+      /* Barras de progresso proporcionais dentro do quadro */
       .carousel-top-bar {
         width: 100%;
         box-sizing: border-box;
@@ -3534,7 +3508,7 @@
         margin-top: 10px;
       }
 
-      /* 2. Heritage Metrics Bar for Android */
+      /* Métricas em duas colunas no celular */
       .heritage-bar-wrap {
         padding: 0 14px;
         margin: 10px auto 30px;
@@ -3548,7 +3522,7 @@
       }
       .metric-item::after { display: none !important; }
 
-      /* 3. Category Pillars Section for Android */
+      /* Seção de pilares no celular */
       section.acervo-section {
         padding: 0 14px;
         margin: 24px auto 44px;
@@ -3572,7 +3546,7 @@
         min-height: auto;
       }
 
-      /* 4. Atelier Club Banner for Android */
+      /* Banner do clube no celular */
       .club-banner-wrap {
         padding: 0 14px;
         margin: 24px auto 44px;
@@ -3590,7 +3564,7 @@
         font-size: 12px;
       }
 
-      /* 5. CHECKOUT & PAYMENT AREA FOR ANDROID & MOBILE PHONES */
+      /* Checkout adaptado para telas de celular */
       .checkout-page-wrap {
         padding: 0 14px;
         margin: 16px auto 40px;
@@ -3610,7 +3584,7 @@
         font-size: 10.5px;
       }
 
-      /* Checkout items recap card */
+      /* Resumo de peças no checkout mobile */
       .checkout-items-card {
         padding: 16px 14px;
         margin-bottom: 20px;
@@ -3654,7 +3628,7 @@
         margin-top: 2px;
       }
 
-      /* Payment method tabs */
+      /* Abas de pagamento no celular */
       .payment-methods-grid {
         grid-template-columns: 1fr;
         gap: 10px;
@@ -3673,7 +3647,7 @@
         padding: 2px 6px;
       }
 
-      /* PIX Box on Android */
+      /* Caixa do PIX no celular */
       .pix-checkout-box {
         padding: 18px 14px;
         border-radius: 6px;
@@ -3731,7 +3705,7 @@
         padding: 2px 8px;
       }
 
-      /* PIX code copy input & button */
+      /* Campo e botão de copiar chave PIX */
       .pix-copy-input-row {
         display: flex;
         flex-direction: column;
@@ -3756,7 +3730,7 @@
         box-sizing: border-box;
       }
 
-      /* PIX 3 Steps row */
+      /* Passo a passo do PIX no celular */
       .pix-steps-row {
         grid-template-columns: 1fr;
         gap: 8px;
@@ -3785,7 +3759,7 @@
         margin-top: 18px;
       }
 
-      /* Credit Card Box on Android */
+      /* Caixa do cartão de crédito no celular */
       .card-checkout-box {
         padding: 18px 14px;
         border-radius: 6px;
@@ -3892,7 +3866,7 @@
         box-sizing: border-box;
       }
 
-      /* Concierge Box on Android */
+      /* Caixa do Concierge no celular */
       .concierge-checkout-box {
         padding: 18px 14px;
         border-radius: 6px;
@@ -3934,7 +3908,7 @@
         box-sizing: border-box;
       }
 
-      /* Cart Flyout Drawer for Android */
+      /* Gaveta da sacola no celular */
       .cart-flyout-drawer {
         width: 100vw;
         max-width: 100vw;
@@ -3942,7 +3916,7 @@
         box-sizing: border-box;
       }
 
-      /* Profile Flyout Drawer for Android / Mobile */
+      /* Gaveta de perfil no celular */
       .profile-flyout-drawer {
         width: 100vw;
         max-width: 100vw;
@@ -3966,7 +3940,7 @@
         grid-template-columns: 1fr;
       }
 
-      /* Auth modal for Android */
+      /* Modal de login no celular */
       .auth-overlay-modal {
         padding: 10px;
       }
@@ -3983,16 +3957,14 @@
         font-size: 18px;
       }
 
-      /* Footer for Android */
+      /* Rodapé no celular */
       footer.site-footer {
         padding: 32px 16px;
         gap: 24px;
       }
     }
 
-    /* ======================================================== */
-    /* CART DRAWER: EMPTY STATE & DYNAMIC ITEMS                 */
-    /* ======================================================== */
+    /* Estado vazio e itens dinâmicos da sacola */
     .drawer-empty-state {
       text-align: center;
       padding: 44px 20px;
@@ -4067,9 +4039,7 @@
       background: rgba(198, 40, 40, 0.08);
     }
 
-    /* ======================================================== */
-    /* ACERVO PRODUTOS CATALOG SECTION (HOME PRODUCTS)          */
-    /* ======================================================== */
+    /* Vitrine do catálogo de produtos na página inicial */
     .acervo-produtos-section {
       padding: 70px 48px 90px;
       max-width: 1320px;
@@ -4296,7 +4266,7 @@
       color: #FFFFFF;
     }
 
-    /* Toast notice */
+    /* Aviso flutuante (toast) */
     .toast-notice {
       position: fixed;
       bottom: 24px;
@@ -4353,9 +4323,7 @@
       }
     }
 
-    /* ======================================================== */
-    /* PRODUCT CARD INTERACTION ENHANCEMENTS                    */
-    /* ======================================================== */
+    /* Ajustes de interação nos cards de produto */
     .product-card {
       cursor: pointer;
     }
@@ -4392,9 +4360,7 @@
       border-radius: 4px;
     }
 
-    /* ======================================================== */
-    /* PRODUCT DETAIL VIEW (BESPOKE PDP)                        */
-    /* ======================================================== */
+    /* Página de detalhes do produto */
     .pdp-page-wrap {
       max-width: 1280px;
       margin: 28px auto 80px;
@@ -4446,7 +4412,7 @@
       border-radius: 4px;
     }
 
-    /* MAIN 2-COLUMN HERO */
+    /* Grade principal em duas colunas (galeria e personalização) */
     .pdp-main-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
@@ -4455,7 +4421,7 @@
       margin-bottom: 56px;
     }
 
-    /* GALLERY COLUMN */
+    /* Coluna da galeria de fotos */
     .pdp-gallery-col {
       position: sticky;
       top: 90px;
@@ -4625,7 +4591,7 @@
       text-overflow: ellipsis;
     }
 
-    /* INFO & BESPOKE CONFIGURATOR COLUMN */
+    /* Coluna de informações e escolha de medidas */
     .pdp-info-col {
       display: flex;
       flex-direction: column;
@@ -4742,7 +4708,7 @@
       color: var(--ink-secondary);
     }
 
-    /* CONFIGURATOR GROUPS */
+    /* Grupos de personalização (cor, caimento, medidas e monograma) */
     .pdp-config-box {
       background: var(--bg-surface);
       border: 1px solid var(--border-tailor);
@@ -4929,7 +4895,7 @@
       background: var(--bg-card);
     }
 
-    /* CTA ACTIONS */
+    /* Botões de compra e agendamento */
     .pdp-actions-row {
       display: flex;
       gap: 12px;
@@ -5025,7 +4991,7 @@
       font-weight: 800;
     }
 
-    /* TABS SECTION (MEDIDAS, ESPECIFICACOES, AVALIACOES, ATELIER) */
+    /* Abas de detalhes (medidas, ficha técnica, avaliações e processo) */
     .pdp-details-section {
       background: var(--bg-surface);
       border: 1px solid var(--border-tailor);
@@ -5066,7 +5032,7 @@
       padding: 32px;
     }
 
-    /* MEASUREMENTS TABLE & GUIDE */
+    /* Tabela de medidas e guia anatômico */
     .pdp-measurements-layout {
       display: grid;
       grid-template-columns: 1.35fr 0.65fr;
@@ -5135,7 +5101,7 @@
       color: var(--gold-antique);
     }
 
-    /* SPECS GRID */
+    /* Tabela de especificações técnicas e cuidados */
     .pdp-specs-layout {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -5184,7 +5150,7 @@
       color: var(--ink-secondary);
     }
 
-    /* REVIEWS */
+    /* Bloco e lista de avaliações de clientes */
     .pdp-reviews-header {
       display: grid;
       grid-template-columns: 240px 1fr 1fr;
@@ -5334,7 +5300,7 @@
       color: var(--ink-muted);
     }
 
-    /* ATELIER TIMELINE */
+    /* Etapas da confecção sob medida */
     .pdp-timeline-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -5367,7 +5333,7 @@
       margin: 0;
     }
 
-    /* RELATED PRODUCTS */
+    /* Sugestões de peças relacionadas no rodapé do produto */
     .pdp-related-section {
       border-top: 1px solid var(--border-tailor);
       padding-top: 44px;
